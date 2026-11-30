@@ -44,7 +44,7 @@ interface EditItemDialogProps {
 export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
   const updateItem = useMutation(api.items.update);
   const myTeams = useQuery(
-    api.teams.getMyTeams,
+    api.teams.getUserTeamsList,
     userId ? { userId } : "skip"
   );
   const [selectedTeamId, setSelectedTeamId] = useState<Id<"teams"> | "personal">("personal");

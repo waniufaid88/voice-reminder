@@ -209,24 +209,19 @@ export const checkDueReminders = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = Date.now();
-    // Query pending reminders
-    const reminders = await ctx.db
+    // Query pending reminders using index bounded to due date
+    const dueReminders = await ctx.db
       .query("items")
-      .filter((q) =>
-        q.and(
-          q.eq(q.field("type"), "reminder"),
-          q.eq(q.field("reminderStatus"), "pending"),
-          q.neq(q.field("dueDate"), undefined)
-        )
+      .withIndex("by_type_reminderStatus_dueDate", (q) =>
+        q
+          .eq("type", "reminder")
+          .eq("reminderStatus", "pending")
+          .lte("dueDate", now)
       )
-      .collect();
+      .take(50);
 
-    for (const r of reminders) {
-      if (
-        r.dueDate &&
-        r.dueDate <= now &&
-        !r.isNotified
-      ) {
+    for (const r of dueReminders) {
+      if (!r.isNotified) {
         await ctx.db.patch(r._id, {
           isNotified: true,
           lastAlertedAt: now,

@@ -335,7 +335,6 @@ export default function DashboardPage() {
     user?._id
       ? {
           userId: user._id as Id<"users">,
-          clientNow: currentTime > 0 ? currentTime : undefined,
           searchQuery: searchQuery || undefined,
           tag: selectedTag || undefined,
         }

@@ -140,7 +140,6 @@ export function TabBasedReminderDashboard({
       ? {
         userId,
         teamId,
-        clientNow: currentTime > 0 ? currentTime : undefined,
         searchQuery: searchQuery || undefined,
         tag: selectedTag || undefined,
       }
@@ -175,7 +174,6 @@ export function TabBasedReminderDashboard({
         teamId,
         tab: activeTab,
         limit: currentLimit,
-        clientNow: currentTime > 0 ? currentTime : undefined,
         searchQuery: searchQuery || undefined,
         tag: selectedTag || undefined,
       }

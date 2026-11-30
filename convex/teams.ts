@@ -52,13 +52,14 @@ export const getUserTeamsList = query({
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
       .collect();
 
-    const teams: Array<{ _id: Id<"teams">; name: string }> = [];
+    const teams: Array<{ _id: Id<"teams">; name: string; userRole?: "owner" | "admin" | "member" }> = [];
     for (const m of memberships) {
       const team = await ctx.db.get(m.teamId);
       if (team) {
         teams.push({
           _id: team._id,
           name: team.name,
+          userRole: m.role,
         });
       }
     }
@@ -146,7 +147,8 @@ export const getMyTeams = query({
           )
           .collect();
 
-        const now = Date.now();
+        // 1-minute bucket to avoid millisecond subscription thrashing
+        const now = Math.floor(Date.now() / 60000) * 60000;
         const userVisibleReminders = teamReminders.filter(
           (r) => !r.deletedByUserIds?.includes(args.userId)
         );

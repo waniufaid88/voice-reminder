@@ -92,7 +92,7 @@ export function ItemPreviewDialog({
   const [ambiguousTeamsList, setAmbiguousTeamsList] = useState<Array<{ id: string; name: string }>>([]);
 
   const myTeams = useQuery(
-    api.teams.getMyTeams,
+    api.teams.getUserTeamsList,
     userId ? { userId } : "skip"
   );
 
@@ -609,7 +609,7 @@ export function ItemPreviewDialog({
                     .filter((t): t is NonNullable<typeof t> => Boolean(t))
                     .map((t) => ({
                       value: t._id,
-                      label: `${t.name} (${t.userRole})`,
+                      label: t.userRole ? `${t.name} (${t.userRole})` : t.name,
                       icon: <span className="text-sm">👥</span>,
                     })),
                 ]}
@@ -920,7 +920,7 @@ export function ItemPreviewDialog({
                             .filter((t): t is NonNullable<typeof t> => Boolean(t))
                             .map((t) => ({
                               value: t._id,
-                              label: `${t.name} (${t.userRole})`,
+                              label: t.userRole ? `${t.name} (${t.userRole})` : t.name,
                               icon: <span className="text-sm">👥</span>,
                             })),
                         ]}

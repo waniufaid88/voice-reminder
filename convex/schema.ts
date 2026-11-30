@@ -83,6 +83,7 @@ export default defineSchema({
     .index("by_teamId", ["teamId"])
     .index("by_teamId_type", ["teamId", "type"])
     .index("by_teamId_dueDate", ["teamId", "dueDate"])
+    .index("by_type_reminderStatus_dueDate", ["type", "reminderStatus", "dueDate"])
     .searchIndex("search_content", {
       searchField: "content",
       filterFields: ["userId", "type"],

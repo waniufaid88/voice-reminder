@@ -899,7 +899,8 @@ export const getReminderCounts = query({
     tag: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const now = args.clientNow ?? Date.now();
+    // Bucket now to 1-minute chunks to prevent millisecond subscription thrashing if clientNow is provided
+    const now = args.clientNow ? Math.floor(args.clientNow / 60000) * 60000 : Date.now();
     let reminders;
 
     if (args.teamId) {
@@ -993,7 +994,8 @@ export const getRemindersByTab = query({
     tag: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const now = args.clientNow ?? Date.now();
+    // Bucket now to 1-minute chunks to prevent millisecond subscription thrashing if clientNow is provided
+    const now = args.clientNow ? Math.floor(args.clientNow / 60000) * 60000 : Date.now();
     let reminders;
 
     let totalTeamMembers = 0;
