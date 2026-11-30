@@ -163,7 +163,27 @@ Return a valid JSON object matching the requested schema. Ensure:
 }
 
 /**
- * Calls Gemini 2.5 Flash to process audio or text and returns guaranteed structured JSON.
+ * Helper to enforce a strict timeout on async operations.
+ */
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  errorMsg: string
+): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(errorMsg)), ms);
+  });
+  return Promise.race([
+    promise.finally(() => clearTimeout(timer)),
+    timeoutPromise,
+  ]);
+}
+
+/**
+ * Calls lightweight, ultra-fast Gemini models to process audio or text and returns guaranteed structured JSON.
+ * Prioritizes sub-second lightweight models (gemini-3.5-flash-lite and gemini-3.1-flash-lite)
+ * with strict timeouts to eliminate latency.
  */
 export async function processWithGemini(options: {
   apiKey: string;
@@ -200,25 +220,40 @@ export async function processWithGemini(options: {
     throw new Error("No text or audio provided to Gemini");
   }
 
+  // Prioritize fast, lightweight sub-second models first
   const candidateModels = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
-    "gemini-2.5-flash",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
   ];
+
+  const hasAudio = options.audioBuffer && options.audioBuffer.byteLength > 0;
+  const timeoutMs = hasAudio ? 8000 : 4500;
 
   let lastError: Error | null = null;
   for (const model of candidateModels) {
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: GEMINI_RESPONSE_SCHEMA,
-        },
-      });
+      const config: Record<string, any> = {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: GEMINI_RESPONSE_SCHEMA,
+      };
+
+      // Disable thinking tokens on models that support it to keep response under ~1 second
+      if (model === "gemini-3.1-flash-lite") {
+        config.thinkingConfig = { thinkingBudget: 0 };
+      }
+
+      const response = await withTimeout(
+        ai.models.generateContent({
+          model,
+          contents,
+          config,
+        }),
+        timeoutMs,
+        `Gemini model ${model} timed out after ${timeoutMs}ms`
+      );
 
       const responseText = response.text;
       if (!responseText) {

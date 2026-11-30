@@ -22,7 +22,7 @@ import {
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1";
 const GROQ_TRANSCRIPTION_MODEL = "whisper-large-v3-turbo";
-const GROQ_CHAT_MODEL = process.env.GROQ_CHAT_MODEL || "openai/gpt-oss-120b";
+const GROQ_CHAT_MODEL = process.env.GROQ_CHAT_MODEL || "openai/gpt-oss-20b";
 
 type ItemType = "note" | "reminder" | "list";
 type RecurrenceMode = "once" | "daily" | "weekly" | "monthly" | "yearly" | "custom";
@@ -429,6 +429,7 @@ export async function POST(req: NextRequest) {
               method: "POST",
               headers: { Authorization: `Bearer ${groqApiKey}` },
               body: transcriptionFormData,
+              signal: AbortSignal.timeout(8000),
             }
           );
 
@@ -457,6 +458,7 @@ export async function POST(req: NextRequest) {
               Authorization: `Bearer ${groqApiKey}`,
               "Content-Type": "application/json",
             },
+            signal: AbortSignal.timeout(6000),
             body: JSON.stringify({
               model: GROQ_CHAT_MODEL,
               messages: [
