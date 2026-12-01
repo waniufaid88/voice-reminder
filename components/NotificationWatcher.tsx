@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { VAPID_PUBLIC_KEY, urlBase64ToUint8Array } from "@/lib/vapid";
+import { formatDetailedError } from "@/lib/error-utils";
 
 interface NotificationWatcherProps {
   userId?: Id<"users"> | null;
@@ -222,8 +223,9 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
             userAgent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
           });
         }
-      } catch (err) {
-        console.warn("[NotificationWatcher] Push subscription error:", err);
+      } catch (err: unknown) {
+        const detailed = formatDetailedError(err, "Web Push Subscription");
+        console.warn("[NotificationWatcher]", detailed, err);
       }
     },
     [userId, saveSubscription]
@@ -253,8 +255,11 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
           subscribeToWebPush(reg);
         }
       })
-      .catch((err) => {
-        console.warn("[NotificationWatcher] SW registration error:", err);
+      .catch((err: unknown) => {
+        console.warn(
+          "[NotificationWatcher]",
+          formatDetailedError(err, "Service Worker Registration")
+        );
       });
   }, [subscribeToWebPush]);
 
@@ -492,8 +497,10 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
       } else {
         toast.success("Reminder completed! 🎉");
       }
-    } catch {
-      toast.error("Failed to mark reminder done");
+    } catch (err: unknown) {
+      const msg = formatDetailedError(err, "Mark Reminder Done");
+      console.error("[NotificationWatcher]", msg, err);
+      toast.error(msg, { duration: 5000 });
     } finally {
       setIsMarkingDone(false);
       setAlertingItem(null);
@@ -532,8 +539,9 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
       }
       toast.success(`Snoozed for ${minutes >= 60 ? `${minutes / 60} hour` : `${minutes} mins`} 💤`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to snooze reminder";
-      toast.error(msg);
+      const msg = formatDetailedError(err, "Snooze Reminder");
+      console.error("[NotificationWatcher]", msg, err);
+      toast.error(msg, { duration: 5000 });
     } finally {
       setAlertingItem(null);
     }
@@ -548,8 +556,10 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
     try {
       await stopDailyRepeat({ itemId: alertingItem._id });
       toast.success("Repeat cancelled & marked completed");
-    } catch {
-      toast.error("Failed to stop repeat");
+    } catch (err: unknown) {
+      const msg = formatDetailedError(err, "Stop Repeat");
+      console.error("[NotificationWatcher]", msg, err);
+      toast.error(msg, { duration: 5000 });
     } finally {
       setAlertingItem(null);
     }
@@ -582,10 +592,14 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
         const reg = await navigator.serviceWorker.ready;
         await subscribeToWebPush(reg);
       } else if (perm === "denied") {
-        toast.error("Notification permission was denied. You can re-enable it in browser settings.");
+        toast.error(
+          "[Permission Error - Notifications] Notification permission was denied. Re-enable it in your browser site settings."
+        );
       }
-    } catch (err) {
-      console.error("Failed to request notification permission:", err);
+    } catch (err: unknown) {
+      const msg = formatDetailedError(err, "Push Notifications");
+      console.error("[NotificationWatcher]", msg, err);
+      toast.error(msg, { duration: 5000 });
     }
   };
 

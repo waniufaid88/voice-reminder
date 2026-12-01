@@ -21,6 +21,7 @@ import {
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { getCurrentUserAction, logoutAction } from "./actions/auth";
+import { formatDetailedError } from "@/lib/error-utils";
 import { SmartCaptureBar } from "@/components/SmartCaptureBar";
 import { ItemCard, ItemRecord } from "@/components/ItemCard";
 import { FilterBar } from "@/components/FilterBar";
@@ -282,9 +283,8 @@ export default function DashboardPage() {
       setSelectSection(null);
       setSelectedItemIds(new Set());
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to delete selected items";
-      toast.error(msg);
+      const msg = formatDetailedError(err, "Batch Delete");
+      toast.error(msg, { duration: 5000 });
     } finally {
       setIsBatchDeleting(false);
     }
@@ -520,10 +520,15 @@ export default function DashboardPage() {
           headers: { "Content-Type": firstAudioBlob.type },
           body: firstAudioBlob,
         });
+        if (!result.ok) {
+          throw new Error(`HTTP ${result.status} (${result.statusText || "Upload failed"})`);
+        }
         const json = await result.json();
         audioStorageId = json.storageId as Id<"_storage">;
-      } catch (err) {
-        console.error("Audio file upload failed:", err);
+      } catch (err: unknown) {
+        const uploadMsg = formatDetailedError(err, "Audio Upload");
+        console.error("Audio file upload failed:", uploadMsg, err);
+        toast.error(`${uploadMsg} — item will be saved without audio`, { duration: 5000 });
       }
     }
 
@@ -659,7 +664,7 @@ export default function DashboardPage() {
       );
       setIsEditProfileOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to update profile";
+      const msg = formatDetailedError(err, "Update Profile");
       setProfileError(msg);
     } finally {
       setIsSavingProfile(false);

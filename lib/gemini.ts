@@ -1,4 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
+import { classifyError } from "./error-utils";
 
 export interface GeminiStructuredOutput {
   type: "reminder" | "list" | "note";
@@ -257,6 +258,7 @@ export async function processWithGemini(options: {
 
       const responseText = response.text;
       if (!responseText) {
+        lastError = new Error(`Gemini model ${model} returned an empty response`);
         continue;
       }
 
@@ -264,9 +266,22 @@ export async function processWithGemini(options: {
       return parsed;
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
-      console.warn(`[AI] Gemini model ${model} failed, trying next...:`, lastError.message);
+      const classified = classifyError(lastError, `Gemini ${model}`);
+      console.warn(`[AI] ${classified.formatted}`);
+
+      // Fast-abort if API key itself is invalid/unauthorized so we don't waste retries
+      if (
+        classified.category === "Configuration Error" ||
+        classified.category === "Authentication Error"
+      ) {
+        throw new Error(classified.formatted);
+      }
     }
   }
 
-  throw lastError || new Error("All Gemini models failed");
+  if (lastError) {
+    const classified = classifyError(lastError, "Gemini AI");
+    throw new Error(classified.formatted);
+  }
+  throw new Error("[AI Service Error - Gemini AI] All Gemini models failed to respond.");
 }

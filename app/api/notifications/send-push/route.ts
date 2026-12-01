@@ -3,6 +3,7 @@ import { convexServer } from "@/lib/convex-server";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { sendWebPushNotification } from "@/lib/web-push";
+import { classifyError } from "@/lib/error-utils";
 
 export async function POST(req: NextRequest) {
   try {
@@ -119,8 +120,11 @@ export async function POST(req: NextRequest) {
       expiredRemoved: expiredEndpoints.length,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error("[/api/notifications/send-push] Error:", error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    const classified = classifyError(error, "Send Push");
+    console.error("[/api/notifications/send-push]", classified.formatted, error);
+    return NextResponse.json(
+      { error: classified.formatted, errorCategory: classified.category },
+      { status: 500 }
+    );
   }
 }

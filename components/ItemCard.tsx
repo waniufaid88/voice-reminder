@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CompleteReminderDialog } from "./CompleteReminderDialog";
 import { cleanChecklistItem } from "@/lib/checklist-cleaner";
+import { formatDetailedError } from "@/lib/error-utils";
 import {
   formatReadableDueDate,
   formatAudioDuration,
@@ -424,8 +425,9 @@ export function ItemCard({
         checklistItemId: ciId,
       });
     } catch (err: unknown) {
-      console.error("Failed to toggle checklist item:", err);
-      toast.error("Failed to update checklist item");
+      const msg = formatDetailedError(err, "Checklist Update");
+      console.error("Failed to toggle checklist item:", msg, err);
+      toast.error(msg, { duration: 5000 });
     }
   };
 
@@ -460,8 +462,10 @@ export function ItemCard({
       } else {
         toast.success("Item added to checklist");
       }
-    } catch {
-      toast.error("Failed to add checklist item");
+    } catch (err: unknown) {
+      const msg = formatDetailedError(err, "Add Checklist Item");
+      console.error("Failed to add checklist item:", msg, err);
+      toast.error(msg, { duration: 5000 });
     }
   };
 

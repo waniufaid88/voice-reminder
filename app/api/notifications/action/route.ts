@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { convexServer } from "@/lib/convex-server";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { classifyError } from "@/lib/error-utils";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +10,10 @@ export async function POST(req: NextRequest) {
     const { action, itemId, minutes, userId } = body;
 
     if (!itemId) {
-      return NextResponse.json({ error: "Missing itemId" }, { status: 400 });
+      return NextResponse.json(
+        { error: "[Validation Error] Missing itemId", errorCategory: "Validation Error" },
+        { status: 400 }
+      );
     }
 
     if (action === "done") {
@@ -32,10 +36,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, snoozedMinutes: snoozeMinutes });
     }
 
-    return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `[Validation Error] Unknown action: ${action}`, errorCategory: "Validation Error" },
+      { status: 400 }
+    );
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error("[/api/notifications/action] Error:", error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    const classified = classifyError(error, "Notification Action");
+    console.error("[/api/notifications/action]", classified.formatted, error);
+    return NextResponse.json(
+      { error: classified.formatted, errorCategory: classified.category },
+      { status: 500 }
+    );
   }
 }

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Id } from "@/convex/_generated/dataModel";
 import { api } from "@/convex/_generated/api";
 import { matchTeamDestination, cleanTeamDestinationText } from "@/lib/team-matcher";
+import { formatDetailedError } from "@/lib/error-utils";
 
 import {
   parseNaturalReminder,
@@ -423,11 +424,31 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
         }),
       });
 
-      const data = await res.json();
+      let data: any = null;
+      const responseText = await res.text();
+      try {
+        data = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        data = null;
+      }
 
-      if (!res.ok) {
+      if (!res.ok || !data) {
+        const errMsg =
+          data?.error ||
+          `HTTP ${res.status} (${res.statusText || "Server Error"})`;
+        console.warn("[SmartCaptureBar] AI text request failed, using local parser:", errMsg);
+        toast(
+          `${formatDetailedError(errMsg, "AI Structuring")} — parsed locally`,
+          { icon: "⚠️", duration: 4500 }
+        );
         setPreviewData(createFallbackPreview(values.text));
       } else {
+        if (data.aiWarning) {
+          toast(`${data.aiWarning} — structured locally`, {
+            icon: "⚠️",
+            duration: 4500,
+          });
+        }
         setPreviewData(
           correctApiClassification(data, values.text)
         );
@@ -435,7 +456,10 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
 
       setIsPreviewOpen(true);
       reset();
-    } catch {
+    } catch (err: unknown) {
+      const detailed = formatDetailedError(err, "AI Structuring");
+      console.warn("[SmartCaptureBar] Text submission fallback:", detailed);
+      toast(`${detailed} — parsed locally`, { icon: "⚠️", duration: 4500 });
       setPreviewData(createFallbackPreview(values.text));
       setIsPreviewOpen(true);
       reset();
@@ -548,27 +572,41 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
         body: formData,
       });
 
-      const data = await res.json();
+      let data: any = null;
+      const responseText = await res.text();
+      try {
+        data = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        data = null;
+      }
 
-      if (!res.ok) {
+      if (!res.ok || !data) {
         const text = (result.browserTranscript || "").trim();
+        const serverErr =
+          data?.error ||
+          (res.status === 413
+            ? "Audio recording is too large for the server (HTTP 413)."
+            : `HTTP ${res.status} (${res.statusText || "Server Error"})`);
 
         if (!text) {
           setIsProcessing(false);
           setProcessingStatus("");
 
           toast.error(
-            data?.error ||
-            "Could not transcribe audio. Please speak clearly and try again.",
+            formatDetailedError(serverErr, "Voice Processing"),
             { duration: 6000 }
           );
 
           return;
         }
 
-        toast("Transcribed using local speech recognition", {
-          icon: "🎙️",
-        });
+        toast(
+          `${formatDetailedError(serverErr, "AI Voice")} — using browser speech recognition`,
+          {
+            icon: "🎙️",
+            duration: 5000,
+          }
+        );
 
         setPreviewData(
           createFallbackPreview(text, {
@@ -580,9 +618,14 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
 
         setIsPreviewOpen(true);
       } else {
-        if (data.isQuotaExhausted) {
+        if (data.aiWarning) {
+          toast(`${data.aiWarning} — structured locally`, {
+            icon: "⚠️",
+            duration: 5000,
+          });
+        } else if (data.isQuotaExhausted) {
           toast(
-            "Transcribed via speech recognition (OpenAI account has 0 credits remaining).",
+            "[Quota / Rate Limit - AI] Transcribed via browser speech recognition because AI quota was reached.",
             {
               icon: "🎙️",
               duration: 6000,
@@ -627,15 +670,20 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
         setPreviewData(finalPreview);
         setIsPreviewOpen(true);
       }
-    } catch {
+    } catch (err: unknown) {
       const text = (result.browserTranscript || "").trim();
+      const detailed = formatDetailedError(err, "Voice Processing");
+      console.error("[SmartCaptureBar] Voice processing error:", detailed, err);
 
       if (!text) {
-        toast.error(
-          "Could not transcribe audio. Please speak clearly and try again."
-        );
+        toast.error(detailed, { duration: 6000 });
         return;
       }
+
+      toast(`${detailed} — using browser speech recognition`, {
+        icon: "🎙️",
+        duration: 5000,
+      });
 
       setPreviewData(
         createFallbackPreview(text, {

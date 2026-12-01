@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { formatDetailedError } from "@/lib/error-utils";
 
 /**
  * Registers the PWA Service Worker globally on mount across all routes
@@ -21,8 +22,12 @@ export function ServiceWorkerRegistration() {
         });
 
         registration.update().catch(() => {});
-      } catch (err) {
-        console.warn("[PWA] Service Worker registration failed:", err);
+      } catch (err: unknown) {
+        console.warn(
+          "[PWA]",
+          formatDetailedError(err, "Service Worker Registration"),
+          err
+        );
       }
     };
 

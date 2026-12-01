@@ -19,6 +19,7 @@ import {
   buildGeminiSystemInstruction,
   GeminiStructuredOutput,
 } from "@/lib/gemini";
+import { classifyError, formatDetailedError } from "@/lib/error-utils";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1";
 const GROQ_TRANSCRIPTION_MODEL = "whisper-large-v3-turbo";
@@ -385,8 +386,9 @@ export async function POST(req: NextRequest) {
 
     let structuredOutput: GeminiStructuredOutput | null = null;
     let aiEngineUsed = "";
+    const engineFailures: string[] = [];
 
-    // PRIMARY ENGINE: Gemini 2.5 Flash
+    // PRIMARY ENGINE: Gemini
     if (geminiApiKey) {
       try {
         console.log("[AI] Processing with Gemini API...");
@@ -404,8 +406,12 @@ export async function POST(req: NextRequest) {
           rawText = structuredOutput.content;
         }
       } catch (geminiError) {
-        console.error("[AI] Gemini API error:", geminiError);
+        const msg = formatDetailedError(geminiError, "Gemini");
+        console.error("[AI]", msg);
+        engineFailures.push(msg);
       }
+    } else {
+      engineFailures.push("[Configuration Error - Gemini] GEMINI_API_KEY is not configured.");
     }
 
     // FALLBACK ENGINE: Groq (using improved prompt and Whisper if audio)
@@ -437,6 +443,14 @@ export async function POST(req: NextRequest) {
             const transcriptionData = await transcriptionRes.json();
             textToStructure = (transcriptionData.text || "").trim();
             rawText = textToStructure;
+          } else {
+            const errBody = await transcriptionRes.text().catch(() => "");
+            const msg = formatDetailedError(
+              `HTTP ${transcriptionRes.status}: ${errBody || transcriptionRes.statusText}`,
+              "Groq Whisper"
+            );
+            console.error("[AI]", msg);
+            engineFailures.push(msg);
           }
         }
 
@@ -479,17 +493,51 @@ export async function POST(req: NextRequest) {
             if (contentStr) {
               structuredOutput = JSON.parse(contentStr);
               aiEngineUsed = "groq";
+            } else {
+              engineFailures.push("[AI Service Error - Groq] Empty completion returned.");
             }
+          } else {
+            const errBody = await chatRes.text().catch(() => "");
+            const msg = formatDetailedError(
+              `HTTP ${chatRes.status}: ${errBody || chatRes.statusText}`,
+              "Groq Chat"
+            );
+            console.error("[AI]", msg);
+            engineFailures.push(msg);
           }
         }
       } catch (groqError) {
-        console.error("[AI] Groq fallback error:", groqError);
+        const msg = formatDetailedError(groqError, "Groq");
+        console.error("[AI]", msg);
+        engineFailures.push(msg);
       }
+    } else if (!structuredOutput && !groqApiKey) {
+      engineFailures.push("[Configuration Error - Groq] GROQ_API_KEY is not configured.");
+    }
+
+    // If audio was submitted with no transcript fallback and both AI engines failed, report the exact failure
+    const hasUsableText = Boolean((rawText || fallbackText || "").trim());
+    if (!structuredOutput && !hasUsableText) {
+      const combinedReason =
+        engineFailures[0] ||
+        "[AI Service Error] Could not transcribe audio because AI services are unavailable.";
+      const statusCode = combinedReason.includes("Quota / Rate Limit")
+        ? 429
+        : combinedReason.includes("Timeout Error")
+          ? 504
+          : 502;
+      return NextResponse.json(
+        {
+          error: combinedReason,
+          details: engineFailures,
+        },
+        { status: statusCode }
+      );
     }
 
     // OFFLINE / DETERMINISTIC FALLBACK if both AI calls failed or unavailable
     if (!structuredOutput) {
-      console.log("[AI] Using deterministic offline fallback...");
+      console.log("[AI] Using deterministic offline fallback...", engineFailures);
       const textToParse = rawText || fallbackText || "Untitled";
 
       // Check for multi-reminders first
@@ -572,14 +620,28 @@ export async function POST(req: NextRequest) {
       items: formattedItems.length > 1 ? formattedItems : undefined,
       rawTranscription: rawText || fallbackText || undefined,
       aiEngine: aiEngineUsed,
+      aiWarning:
+        aiEngineUsed === "offline-fallback" && engineFailures.length > 0
+          ? engineFailures[0]
+          : undefined,
     });
   } catch (error) {
-    console.error("[AI] Process route error:", error);
+    const classified = classifyError(error, "AI Process");
+    console.error("[AI] Process route error:", classified.formatted, error);
+    const status =
+      classified.category === "Validation Error"
+        ? 400
+        : classified.category === "Quota / Rate Limit"
+          ? 429
+          : classified.category === "Timeout Error"
+            ? 504
+            : 500;
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : "Processing failed",
+        error: classified.formatted,
+        errorCategory: classified.category,
       },
-      { status: 500 }
+      { status }
     );
   }
 }

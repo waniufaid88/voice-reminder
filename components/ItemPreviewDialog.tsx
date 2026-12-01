@@ -19,6 +19,7 @@ import {
 import { parseNaturalReminder, cleanReminderTitle } from "@/lib/natural-date-parser";
 import { cleanChecklistItem } from "@/lib/checklist-cleaner";
 import { itemSchema, ItemFormValues } from "@/lib/validations/item";
+import { formatDetailedError } from "@/lib/error-utils";
 
 import {
   Dialog,
@@ -358,8 +359,10 @@ export function ItemPreviewDialog({
       });
       await onSave(finalBatch);
       onClose();
-    } catch {
-      toast.error("Failed to save reminders");
+    } catch (err: unknown) {
+      const msg = formatDetailedError(err, "Save Reminders");
+      console.error("[ItemPreviewDialog] Batch save error:", msg, err);
+      toast.error(msg, { duration: 5000 });
     } finally {
       setIsSaving(false);
     }
@@ -490,8 +493,10 @@ export function ItemPreviewDialog({
       });
 
       onClose();
-    } catch {
-      toast.error("Failed to save item.");
+    } catch (err: unknown) {
+      const msg = formatDetailedError(err, "Save Item");
+      console.error("[ItemPreviewDialog] Save error:", msg, err);
+      toast.error(msg, { duration: 5000 });
     } finally {
       setIsSaving(false);
     }
