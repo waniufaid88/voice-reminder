@@ -68,14 +68,15 @@ export const GEMINI_RESPONSE_SCHEMA = {
     },
     recurrenceMode: {
       type: Type.STRING,
-      enum: ["once", "daily", "weekly", "monthly", "yearly", "custom"],
-      description: "Recurrence mode. Default 'once'.",
+      enum: ["once", "daily", "custom"],
+      description:
+        "Recurrence mode: 'once' for one-time reminders, 'daily' for every day, 'custom' when specific days of the week are mentioned (e.g. 'Monday and Wednesday', 'Tue, Thu, Fri', 'weekdays', 'weekends'). Default 'once'.",
     },
     recurrenceDays: {
       type: Type.ARRAY,
       items: { type: Type.INTEGER },
       description:
-        "0 for Sunday, 1 for Monday ... 6 for Saturday if recurring on specific days.",
+        "0 for Sunday, 1 for Monday, 2 for Tuesday, 3 for Wednesday, 4 for Thursday, 5 for Friday, 6 for Saturday when recurrenceMode is 'custom'.",
     },
     teamName: {
       type: Type.STRING,
@@ -98,7 +99,7 @@ export const GEMINI_RESPONSE_SCHEMA = {
           dueDateLocal: { type: Type.STRING },
           recurrenceMode: {
             type: Type.STRING,
-            enum: ["once", "daily", "weekly", "monthly", "yearly", "custom"],
+            enum: ["once", "daily", "custom"],
           },
           recurrenceDays: {
             type: Type.ARRAY,
@@ -152,10 +153,15 @@ Timezone: ${options.userTimezone}
 2. "reminder":
 - MUST be chosen when the input specifies an actionable task or obligation attached to a SPECIFIC date, time, relative delay, or recurring schedule.
 - Examples of reminders:
-  * "Remind me to call the doctor tomorrow at 3pm." -> type: "reminder", dueDateLocal: "YYYY-MM-DDTHH:mm:ss"
-  * "Pay the electricity bill on 5th December at 9am." -> type: "reminder"
+  * "Remind me to call the doctor tomorrow at 3pm." -> type: "reminder", recurrenceMode: "once", dueDateLocal: "YYYY-MM-DDTHH:mm:ss"
+  * "Pay the electricity bill on 5th December at 9am." -> type: "reminder", recurrenceMode: "once"
   * "Take blood pressure medication every day at 8am." -> type: "reminder", recurrenceMode: "daily"
-  * "Meeting with Alex in 2 hours." -> type: "reminder"
+  * "Gym every Monday, Wednesday and Friday at 7am." -> type: "reminder", recurrenceMode: "custom", recurrenceDays: [1, 3, 5]
+  * "Team standup on Tuesday and Thursday at 10am." -> type: "reminder", recurrenceMode: "custom", recurrenceDays: [2, 4]
+  * "Check emails on weekdays at 9am." -> type: "reminder", recurrenceMode: "custom", recurrenceDays: [1, 2, 3, 4, 5]
+  * "Meeting with Alex in 2 hours." -> type: "reminder", recurrenceMode: "once"
+- CRITICAL RULES FOR RECURRENCE:
+  * Whenever 2 or more specific days of the week are mentioned (or "every <weekday>", "weekdays", "weekends"), MUST set recurrenceMode: "custom" and fill recurrenceDays (0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat), and set dueDateLocal to the nearest upcoming matching day at the requested time.
 - If the input contains MULTIPLE distinct reminders with separate times (e.g. "Call mom at 11am and meet accountant tomorrow at 4pm"), set type: "reminder", fill "multipleReminders" with each reminder, and set the first one in the top-level fields.
 
 3. "note":

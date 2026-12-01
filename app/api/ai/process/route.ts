@@ -21,7 +21,61 @@ import {
 import { classifyError, formatDetailedError } from "@/lib/error-utils";
 
 type ItemType = "note" | "reminder" | "list";
-type RecurrenceMode = "once" | "daily" | "weekly" | "monthly" | "yearly" | "custom";
+type RecurrenceMode = "once" | "daily" | "custom";
+
+function normalizeRecurrence(
+  rawMode: string | undefined,
+  rawDays: number[] | undefined,
+  textSource: string,
+  dueDate: number | undefined,
+  refDate: Date,
+  clientTimezoneOffset: number | undefined
+): { recurrenceMode: RecurrenceMode; recurrenceDays?: number[] } {
+  const validDays = Array.isArray(rawDays)
+    ? Array.from(
+        new Set(
+          rawDays.filter(
+            (d): d is number => typeof d === "number" && Number.isInteger(d) && d >= 0 && d <= 6
+          )
+        )
+      ).sort((a, b) => a - b)
+    : [];
+
+  if (validDays.length > 0 && !(rawMode === "daily" && validDays.length === 7)) {
+    return { recurrenceMode: "custom", recurrenceDays: validDays };
+  }
+
+  if (rawMode === "daily") {
+    return { recurrenceMode: "daily" };
+  }
+
+  // Fallback / recovery using deterministic day parser if Gemini returned "once" or "weekly"
+  const natural = parseNaturalReminder(textSource, refDate, clientTimezoneOffset);
+  if (natural.recurrenceMode === "custom" && natural.recurrenceDays && natural.recurrenceDays.length > 0) {
+    return { recurrenceMode: "custom", recurrenceDays: natural.recurrenceDays };
+  }
+  if (natural.recurrenceMode === "daily") {
+    return { recurrenceMode: "daily" };
+  }
+
+  if (rawMode === "weekly") {
+    const fallbackDay =
+      dueDate && Number.isFinite(dueDate)
+        ? new Date(dueDate).getDay()
+        : refDate.getDay();
+    return { recurrenceMode: "custom", recurrenceDays: [fallbackDay] };
+  }
+
+  if (rawMode === "custom") {
+    const fallbackDay =
+      dueDate && Number.isFinite(dueDate)
+        ? new Date(dueDate).getDay()
+        : refDate.getDay();
+    return { recurrenceMode: "custom", recurrenceDays: [fallbackDay] };
+  }
+
+  return { recurrenceMode: "once" };
+}
 
 type ChecklistItem = {
   id: string;
@@ -195,7 +249,14 @@ function formatStructuredOutput(
         title = cleanTeamDestinationText(title, teamResult.detectedTeamName);
         content = cleanTeamDestinationText(content, teamResult.detectedTeamName);
       }
-      const recurrenceMode = (r.recurrenceMode || "once") as RecurrenceMode;
+      const { recurrenceMode, recurrenceDays } = normalizeRecurrence(
+        r.recurrenceMode,
+        r.recurrenceDays,
+        r.content || r.title || rawText,
+        dueDate,
+        refDate,
+        clientTimezoneOffset
+      );
       return {
         type: "reminder",
         title,
@@ -203,7 +264,7 @@ function formatStructuredOutput(
         dueDate,
         dueDateLocal: r.dueDateLocal,
         recurrenceMode,
-        recurrenceDays: r.recurrenceDays,
+        recurrenceDays,
         isDaily: recurrenceMode === "daily",
         tags: ["#reminder", "#task"],
         teamId: teamResult.detectedTeamId,
@@ -240,7 +301,14 @@ function formatStructuredOutput(
     content = cleanTeamDestinationText(content, teamResult.detectedTeamName);
   }
 
-  const recurrenceMode = (parsed.recurrenceMode || "once") as RecurrenceMode;
+  const { recurrenceMode, recurrenceDays } = normalizeRecurrence(
+    parsed.recurrenceMode,
+    parsed.recurrenceDays,
+    rawText || content || title,
+    dueDate,
+    refDate,
+    clientTimezoneOffset
+  );
   const finalItem: FormattedItem = {
     type: "reminder",
     title,
@@ -248,7 +316,7 @@ function formatStructuredOutput(
     dueDate,
     dueDateLocal,
     recurrenceMode,
-    recurrenceDays: parsed.recurrenceDays,
+    recurrenceDays,
     isDaily: recurrenceMode === "daily",
     tags: parsed.tags && parsed.tags.length > 0 ? parsed.tags : ["#reminder", "#task"],
     teamId: teamResult.detectedTeamId,

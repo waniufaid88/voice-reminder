@@ -211,6 +211,7 @@ export function ItemCard({
   };
 
   const menuRef = useRef<HTMLDivElement>(null);
+  const snoozeRef = useRef<HTMLDivElement>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isSnoozeOpen, setIsSnoozeOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -245,6 +246,33 @@ export function ItemCard({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isMenuOpen]);
+
+  // Close Snooze popup when clicking anywhere outside or pressing Escape (desktop & mobile)
+  useEffect(() => {
+    if (!isSnoozeOpen) return;
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (snoozeRef.current && !snoozeRef.current.contains(event.target as Node)) {
+        setIsSnoozeOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsSnoozeOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside, { passive: true });
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSnoozeOpen]);
 
   // Quick checklist item addition
   const [isAddingItem, setIsAddingItem] = useState(false);
@@ -476,8 +504,8 @@ export function ItemCard({
         ? "ring-2 ring-indigo-500 bg-indigo-50/25 dark:bg-indigo-950/20 border-indigo-500 dark:border-indigo-500 shadow-md "
         : ""
         }${isHighlighted
-        ? "ring-4 ring-purple-500 shadow-xl shadow-purple-500/40 scale-[1.01] animate-pulse z-20"
-        : ""
+          ? "ring-4 ring-purple-500 shadow-xl shadow-purple-500/40 scale-[1.01] animate-pulse z-20"
+          : ""
         } ${item.teamId ? "ring-1 ring-purple-500/25 dark:ring-purple-500/35 " : ""
         }${item.isPinned
           ? "border-purple-400/80 bg-purple-50/20 dark:border-purple-500/50 dark:bg-[#18192a]"
@@ -592,6 +620,7 @@ export function ItemCard({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setIsSnoozeOpen(false);
                   setIsMenuOpen(!isMenuOpen);
                 }}
                 className="rounded-lg p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
@@ -702,11 +731,19 @@ export function ItemCard({
               </Button>
 
               {!isCompletedReminder && canSnooze && (
-                <div className="relative">
+                <div className="relative" ref={snoozeRef}>
                   <button
                     type="button"
-                    onClick={() => setIsSnoozeOpen(!isSnoozeOpen)}
-                    className="flex items-center gap-1.5 rounded-xl border border-zinc-200/80 bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-200 dark:border-white/[0.08] dark:bg-[#232438] dark:text-zinc-200 dark:hover:bg-[#2d2e47] cursor-pointer transition-colors"
+                    aria-expanded={isSnoozeOpen}
+                    onClick={() => {
+                      if (isMenuOpen) setIsMenuOpen(false);
+                      setIsSnoozeOpen((prev) => !prev);
+                    }}
+                    className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                      isSnoozeOpen
+                        ? "border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-500/60 dark:bg-amber-950/50 dark:text-amber-200"
+                        : "border-zinc-200/80 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:border-white/[0.08] dark:bg-[#232438] dark:text-zinc-200 dark:hover:bg-[#2d2e47]"
+                    }`}
                   >
                     <Clock className="h-3.5 w-3.5 text-amber-500" />
                     <span>Snooze</span>

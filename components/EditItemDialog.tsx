@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CheckCircle2 } from "lucide-react";
 import { cleanChecklistItem } from "@/lib/checklist-cleaner";
+import { formatDetailedError } from "@/lib/error-utils";
 import {
   Form,
   FormField,
@@ -98,7 +99,10 @@ export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
         content: item.content || "",
         dueDateString: formatLocalDatetime(item.dueDate),
         isDaily: Boolean(item.isDaily),
-        recurrenceMode: item.recurrenceMode || (item.isDaily ? "daily" : "once"),
+        recurrenceMode:
+          item.recurrenceDays && item.recurrenceDays.length > 0 && item.recurrenceMode !== "daily"
+            ? "custom"
+            : item.recurrenceMode || (item.isDaily ? "daily" : "once"),
         recurrenceDays: item.recurrenceDays || [new Date().getDay()],
         checklist: item.checklist || [],
         tags: item.tags || [],
@@ -196,8 +200,8 @@ export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
       toast.success("Item updated successfully!");
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to update item.";
-      toast.error(msg);
+      const msg = formatDetailedError(err, "Update Item");
+      toast.error(msg, { duration: 5000 });
     } finally {
       setIsSaving(false);
     }

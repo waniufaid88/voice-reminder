@@ -15,6 +15,7 @@ import {
   formatLocalDatetime,
   parseLocalDatetime,
   formatAudioDuration,
+  DAY_NAMES_SHORT,
 } from "@/lib/date-utils";
 import { parseNaturalReminder, cleanReminderTitle } from "@/lib/natural-date-parser";
 import { cleanChecklistItem } from "@/lib/checklist-cleaner";
@@ -187,13 +188,22 @@ export function ItemPreviewDialog({
 
     let calculatedDueDate = itemData.dueDate;
 
-    let calculatedMode =
-      itemData.recurrenceMode ||
-      (itemData.isDaily ? "daily" : "once");
+    let calculatedDays = Array.isArray(itemData.recurrenceDays)
+      ? itemData.recurrenceDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+      : undefined;
 
-    let calculatedDays = itemData.recurrenceDays;
+    let calculatedMode: "once" | "daily" | "custom" =
+      calculatedDays && calculatedDays.length > 0 && itemData.recurrenceMode !== "daily"
+        ? "custom"
+        : (itemData.recurrenceMode as string) === "weekly"
+          ? "custom"
+          : itemData.recurrenceMode === "daily" || itemData.isDaily
+            ? "daily"
+            : itemData.recurrenceMode === "custom"
+              ? "custom"
+              : "once";
 
-    if (itemType === "reminder" && !calculatedDueDate) {
+    if (itemType === "reminder") {
       const offset = new Date().getTimezoneOffset();
 
       const natural = parseNaturalReminder(
@@ -202,15 +212,18 @@ export function ItemPreviewDialog({
         offset
       );
 
-      if (natural.dueDate) {
+      if (!calculatedDueDate && natural.dueDate) {
         calculatedDueDate = natural.dueDate;
+      }
 
-        if (natural.recurrenceMode) {
-          calculatedMode = natural.recurrenceMode;
-        }
+      if (calculatedMode === "once" && natural.recurrenceMode && natural.recurrenceMode !== "once") {
+        calculatedMode = natural.recurrenceMode;
+      }
 
-        if (natural.recurrenceDays) {
-          calculatedDays = natural.recurrenceDays;
+      if ((!calculatedDays || calculatedDays.length === 0) && natural.recurrenceDays && natural.recurrenceDays.length > 0) {
+        calculatedDays = natural.recurrenceDays;
+        if (calculatedMode === "once") {
+          calculatedMode = "custom";
         }
       }
     }
@@ -287,9 +300,30 @@ export function ItemPreviewDialog({
             ...r,
             recurrenceMode,
             isDaily: recurrenceMode === "daily",
+            recurrenceDays:
+              recurrenceMode === "custom" && (!r.recurrenceDays || r.recurrenceDays.length === 0)
+                ? [new Date().getDay()]
+                : r.recurrenceDays,
           }
           : r
       )
+    );
+  };
+
+  const toggleMultiReminderDay = (index: number, dayIndex: number) => {
+    setMultiReminders((prev) =>
+      prev.map((r, i) => {
+        if (i !== index) return r;
+        const current = r.recurrenceDays || [];
+        if (current.includes(dayIndex)) {
+          if (current.length === 1) return r;
+          return { ...r, recurrenceDays: current.filter((d) => d !== dayIndex) };
+        }
+        return {
+          ...r,
+          recurrenceDays: [...current, dayIndex].sort((a, b) => a - b),
+        };
+      })
     );
   };
 
@@ -347,12 +381,16 @@ export function ItemPreviewDialog({
         if (r.dueDateLocal && (!finalDueDate || isNaN(finalDueDate))) {
           finalDueDate = parseLocalDatetime(r.dueDateLocal, offset) ?? null;
         }
+        const mode = r.recurrenceMode || "once";
         return {
           ...r,
           title: r.title.trim(),
           content: r.content ? r.content.trim() : "",
           dueDate: finalDueDate ?? null,
           dueDateLocal: r.dueDateLocal,
+          recurrenceMode: mode,
+          isDaily: mode === "daily",
+          recurrenceDays: mode === "custom" ? r.recurrenceDays : undefined,
           teamId: selectedTeamId || undefined,
           isTeamAmbiguous: false,
         };
@@ -707,24 +745,47 @@ export function ItemPreviewDialog({
                 </div>
 
                 {/* Recurrence Mode Selector */}
-                <div className="flex items-center gap-2 pt-0.5">
-                  <span className="text-[11px] font-semibold text-zinc-500">Repeat:</span>
-                  <div className="flex gap-1.5">
-                    {(["once", "daily"] as const).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        disabled={isSaving}
-                        onClick={() => updateReminderRecurrence(idx, mode)}
-                        className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${(rem.recurrenceMode || "once") === mode
-                          ? "bg-purple-600 text-white shadow-2xs font-semibold"
-                          : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
-                          }`}
-                      >
-                        {mode === "once" ? "Once" : "Daily 🔁"}
-                      </button>
-                    ))}
+                <div className="space-y-2 pt-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold text-zinc-500">Repeat:</span>
+                    <div className="flex gap-1.5">
+                      {(["once", "daily", "custom"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          disabled={isSaving}
+                          onClick={() => updateReminderRecurrence(idx, mode)}
+                          className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${(rem.recurrenceMode || "once") === mode
+                            ? "bg-purple-600 text-white shadow-2xs font-semibold"
+                            : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
+                            }`}
+                        >
+                          {mode === "once" ? "Once" : mode === "daily" ? "Daily 🔁" : "Days 📅"}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                  {rem.recurrenceMode === "custom" && (
+                    <div className="grid grid-cols-7 gap-1 pt-1">
+                      {DAY_NAMES_SHORT.map((dayName, dayIdx) => {
+                        const isSelected = (rem.recurrenceDays || []).includes(dayIdx);
+                        return (
+                          <button
+                            key={dayName}
+                            type="button"
+                            disabled={isSaving}
+                            onClick={() => toggleMultiReminderDay(idx, dayIdx)}
+                            className={`h-7 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${isSelected
+                              ? "bg-amber-500 text-white border-amber-500"
+                              : "bg-zinc-50 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300"
+                              }`}
+                          >
+                            {dayName}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

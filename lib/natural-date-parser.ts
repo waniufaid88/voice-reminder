@@ -180,7 +180,7 @@ export function parseNaturalReminder(
     recurrenceMode = "custom";
     recurrenceDays = [0, 6];
   } else {
-    // Check for "every monday and wednesday", "every friday", etc.
+    // Check for "every monday and wednesday", "on tue, thu", "monday, wednesday and friday", etc.
     const customDaysFound = new Set<number>();
     const everyDayMatch = lower.match(
       /\b(?:every|on)\s+([a-z\s,and]+?)(?:\s+at|\s+in|\s+for|$)/i
@@ -198,7 +198,15 @@ export function parseNaturalReminder(
       }
     }
 
-    if (customDaysFound.size > 0 && lower.includes("every")) {
+    // Also scan all weekday tokens in the input so phrases like "Gym Monday, Wednesday and Friday at 7am" are captured
+    for (const [dayName, dayNum] of Object.entries(DAY_MAP)) {
+      const tokenRegex = new RegExp(`\\b${dayName}s?\\b`, "i");
+      if (tokenRegex.test(lower)) {
+        customDaysFound.add(dayNum);
+      }
+    }
+
+    if (customDaysFound.size >= 2 || (customDaysFound.size === 1 && /\bevery\b/i.test(lower))) {
       recurrenceMode = "custom";
       recurrenceDays = Array.from(customDaysFound).sort((a, b) => a - b);
     }
@@ -404,37 +412,71 @@ export function parseNaturalReminder(
   } else if (lower.includes("today") || lower.includes("tonight")) {
     dayExplicitlyFound = true;
   } else {
-    // Check for days of the week: "monday", "friday", "on saturday", etc.
-    for (const [dayName, targetDayNum] of Object.entries(DAY_MAP)) {
-      const dayRegex = new RegExp(
-        `\\b(?:on\\s+|this\\s+|next\\s+)?${dayName}\\b`,
-        "i"
-      );
-
-      if (dayRegex.test(lower)) {
+    // If custom recurrence days are detected (e.g. Mon, Wed, Fri), pick the nearest upcoming matching day
+    if (recurrenceMode === "custom" && recurrenceDays && recurrenceDays.length > 0) {
+      let bestDaysUntil = 8;
+      for (const targetDayNum of recurrenceDays) {
         let daysUntil = (targetDayNum - userDayOfWeek + 7) % 7;
-
         if (daysUntil === 0) {
           if (extractedHours !== null) {
             const h = extractedHours;
             const m = extractedMinutes || 0;
-
             if (h < userHours || (h === userHours && m <= userMinutes)) {
               daysUntil = 7;
             }
-          } else {
+          } else if (userHours >= 9) {
             daysUntil = 7;
           }
         }
+        if (daysUntil < bestDaysUntil) {
+          bestDaysUntil = daysUntil;
+        }
+      }
 
+      if (bestDaysUntil <= 7) {
         const d = new Date(userWallClockDate);
-        d.setUTCDate(d.getUTCDate() + daysUntil);
+        d.setUTCDate(d.getUTCDate() + bestDaysUntil);
 
         targetYear = d.getUTCFullYear();
         targetMonth = d.getUTCMonth();
         targetDay = d.getUTCDate();
         dayExplicitlyFound = true;
-        break;
+      }
+    }
+
+    // Check for single day of the week: "monday", "friday", "on saturday", etc.
+    if (!dayExplicitlyFound) {
+      for (const [dayName, targetDayNum] of Object.entries(DAY_MAP)) {
+        const dayRegex = new RegExp(
+          `\\b(?:on\\s+|this\\s+|next\\s+)?${dayName}\\b`,
+          "i"
+        );
+
+        if (dayRegex.test(lower)) {
+          let daysUntil = (targetDayNum - userDayOfWeek + 7) % 7;
+
+          if (daysUntil === 0) {
+            if (extractedHours !== null) {
+              const h = extractedHours;
+              const m = extractedMinutes || 0;
+
+              if (h < userHours || (h === userHours && m <= userMinutes)) {
+                daysUntil = 7;
+              }
+            } else {
+              daysUntil = 7;
+            }
+          }
+
+          const d = new Date(userWallClockDate);
+          d.setUTCDate(d.getUTCDate() + daysUntil);
+
+          targetYear = d.getUTCFullYear();
+          targetMonth = d.getUTCMonth();
+          targetDay = d.getUTCDate();
+          dayExplicitlyFound = true;
+          break;
+        }
       }
     }
 
