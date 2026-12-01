@@ -10,6 +10,28 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+// Network-first navigation handler with offline fallback for PWA installability
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  if (event.request.mode !== "navigate") return;
+
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request).catch(
+      () =>
+        new Response(
+          '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoiceReminder</title></head><body style="margin:0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0c0d16;color:#f4f4f5;text-align:center;padding:24px;"><div><h1 style="font-size:1.25rem;margin-bottom:0.5rem;">VoiceReminder</h1><p style="font-size:0.875rem;color:#a1a1aa;">You are currently offline. Reconnect to access your reminders.</p></div></body></html>',
+          {
+            status: 200,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          }
+        )
+    )
+  );
+});
+
 // Handle incoming Web Push event
 self.addEventListener("push", (event) => {
   let data = {

@@ -247,7 +247,7 @@ export function NotificationWatcher({ userId }: NotificationWatcherProps) {
     }
 
     navigator.serviceWorker
-      .register("/sw.js")
+      .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((reg) => {
         if ("Notification" in window && Notification.permission === "granted") {
           subscribeToWebPush(reg);

@@ -303,11 +303,10 @@ export function DateTimePicker12h({
                       type="button"
                       disabled={disabled}
                       onClick={() => setPeriod("AM")}
-                      className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${
-                        period === "AM"
+                      className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${period === "AM"
                           ? "bg-white text-purple-600 shadow-xs dark:bg-zinc-900 dark:text-purple-400"
                           : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
-                      }`}
+                        }`}
                     >
                       AM
                     </button>
@@ -315,11 +314,10 @@ export function DateTimePicker12h({
                       type="button"
                       disabled={disabled}
                       onClick={() => setPeriod("PM")}
-                      className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${
-                        period === "PM"
+                      className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${period === "PM"
                           ? "bg-purple-600 text-white shadow-xs"
                           : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
-                      }`}
+                        }`}
                     >
                       PM
                     </button>
