@@ -5,7 +5,6 @@ import { processWithGemini } from "../lib/gemini.ts";
 // Load .env.local
 const envPath = path.resolve(process.cwd(), ".env.local");
 let geminiApiKey = "";
-let groqApiKey = "";
 
 if (fs.existsSync(envPath)) {
   const envContent = fs.readFileSync(envPath, "utf8");
@@ -14,15 +13,11 @@ if (fs.existsSync(envPath)) {
     if (trimmed.startsWith("GEMINI_API_KEY=")) {
       geminiApiKey = trimmed.replace("GEMINI_API_KEY=", "").trim();
     }
-    if (trimmed.startsWith("GROQ_API_KEY=")) {
-      groqApiKey = trimmed.replace("GROQ_API_KEY=", "").trim();
-    }
   }
 }
 
 console.log("Keys loaded:", {
   hasGemini: Boolean(geminiApiKey),
-  hasGroq: Boolean(groqApiKey),
 });
 
 const testCases = [

@@ -16,14 +16,9 @@ import {
 } from "@/lib/team-matcher";
 import {
   processWithGemini,
-  buildGeminiSystemInstruction,
   GeminiStructuredOutput,
 } from "@/lib/gemini";
 import { classifyError, formatDetailedError } from "@/lib/error-utils";
-
-const GROQ_API_URL = "https://api.groq.com/openai/v1";
-const GROQ_TRANSCRIPTION_MODEL = "whisper-large-v3-turbo";
-const GROQ_CHAT_MODEL = process.env.GROQ_CHAT_MODEL || "openai/gpt-oss-20b";
 
 type ItemType = "note" | "reminder" | "list";
 type RecurrenceMode = "once" | "daily" | "weekly" | "monthly" | "yearly" | "custom";
@@ -271,7 +266,6 @@ export async function POST(req: NextRequest) {
     process.env.GOOGLE_API_KEY ||
     process.env.GOOGLE_GENAI_API_KEY
   )?.trim();
-  const groqApiKey = process.env.GROQ_API_KEY?.trim();
   const contentType = req.headers.get("content-type") || "";
 
   let rawText = "";
@@ -414,113 +408,12 @@ export async function POST(req: NextRequest) {
       engineFailures.push("[Configuration Error - Gemini] GEMINI_API_KEY is not configured.");
     }
 
-    // FALLBACK ENGINE: Groq (using improved prompt and Whisper if audio)
-    if (!structuredOutput && groqApiKey) {
-      try {
-        console.log("[AI] Falling back to Groq API with improved prompt...");
-        let textToStructure = rawText;
-
-        if (!textToStructure && audioBytes && audioBytes.byteLength > 0) {
-          const file = new File([Buffer.from(audioBytes)], "recording.webm", {
-            type: audioMimeType,
-          });
-          const transcriptionFormData = new FormData();
-          transcriptionFormData.append("file", file);
-          transcriptionFormData.append("model", GROQ_TRANSCRIPTION_MODEL);
-          transcriptionFormData.append("response_format", "json");
-
-          const transcriptionRes = await fetch(
-            `${GROQ_API_URL}/audio/transcriptions`,
-            {
-              method: "POST",
-              headers: { Authorization: `Bearer ${groqApiKey}` },
-              body: transcriptionFormData,
-              signal: AbortSignal.timeout(8000),
-            }
-          );
-
-          if (transcriptionRes.ok) {
-            const transcriptionData = await transcriptionRes.json();
-            textToStructure = (transcriptionData.text || "").trim();
-            rawText = textToStructure;
-          } else {
-            const errBody = await transcriptionRes.text().catch(() => "");
-            const msg = formatDetailedError(
-              `HTTP ${transcriptionRes.status}: ${errBody || transcriptionRes.statusText}`,
-              "Groq Whisper"
-            );
-            console.error("[AI]", msg);
-            engineFailures.push(msg);
-          }
-        }
-
-        if (!textToStructure && fallbackText.trim()) {
-          textToStructure = fallbackText.trim();
-          rawText = textToStructure;
-        }
-
-        if (textToStructure) {
-          const systemInstruction = buildGeminiSystemInstruction({
-            userLocalDate,
-            userDayName,
-            userTimezone,
-          });
-
-          const chatRes = await fetch(`${GROQ_API_URL}/chat/completions`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${groqApiKey}`,
-              "Content-Type": "application/json",
-            },
-            signal: AbortSignal.timeout(6000),
-            body: JSON.stringify({
-              model: GROQ_CHAT_MODEL,
-              messages: [
-                {
-                  role: "system",
-                  content: `${systemInstruction}\n\nIMPORTANT: You must respond ONLY with valid JSON conforming to the requested format.`,
-                },
-                { role: "user", content: textToStructure },
-              ],
-              temperature: 0.1,
-              response_format: { type: "json_object" },
-            }),
-          });
-
-          if (chatRes.ok) {
-            const chatData = await chatRes.json();
-            const contentStr = chatData.choices?.[0]?.message?.content?.trim();
-            if (contentStr) {
-              structuredOutput = JSON.parse(contentStr);
-              aiEngineUsed = "groq";
-            } else {
-              engineFailures.push("[AI Service Error - Groq] Empty completion returned.");
-            }
-          } else {
-            const errBody = await chatRes.text().catch(() => "");
-            const msg = formatDetailedError(
-              `HTTP ${chatRes.status}: ${errBody || chatRes.statusText}`,
-              "Groq Chat"
-            );
-            console.error("[AI]", msg);
-            engineFailures.push(msg);
-          }
-        }
-      } catch (groqError) {
-        const msg = formatDetailedError(groqError, "Groq");
-        console.error("[AI]", msg);
-        engineFailures.push(msg);
-      }
-    } else if (!structuredOutput && !groqApiKey) {
-      engineFailures.push("[Configuration Error - Groq] GROQ_API_KEY is not configured.");
-    }
-
-    // If audio was submitted with no transcript fallback and both AI engines failed, report the exact failure
+    // If audio was submitted with no transcript fallback and Gemini failed, report the exact failure
     const hasUsableText = Boolean((rawText || fallbackText || "").trim());
     if (!structuredOutput && !hasUsableText) {
       const combinedReason =
         engineFailures[0] ||
-        "[AI Service Error] Could not transcribe audio because AI services are unavailable.";
+        "[AI Service Error - Gemini] Could not transcribe audio because Gemini AI is unavailable.";
       const statusCode = combinedReason.includes("Quota / Rate Limit")
         ? 429
         : combinedReason.includes("Timeout Error")
@@ -535,7 +428,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // OFFLINE / DETERMINISTIC FALLBACK if both AI calls failed or unavailable
+    // OFFLINE / DETERMINISTIC FALLBACK if Gemini failed or is unavailable
     if (!structuredOutput) {
       console.log("[AI] Using deterministic offline fallback...", engineFailures);
       const textToParse = rawText || fallbackText || "Untitled";

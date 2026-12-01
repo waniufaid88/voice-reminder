@@ -165,9 +165,7 @@ export function classifyError(err: unknown, context?: string): ClassifiedError {
   } else if (
     ctxLower.includes("ai") ||
     ctxLower.includes("gemini") ||
-    ctxLower.includes("groq") ||
-    lower.includes("gemini") ||
-    lower.includes("groq")
+    lower.includes("gemini")
   ) {
     category = "AI Service Error";
   } else if (

@@ -1,5 +1,22 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { classifyError } from "./error-utils";
+
+function formatGeminiError(err: unknown, model: string): { formatted: string; isAuthConfigError: boolean } {
+  const raw = err instanceof Error ? err.message : String(err);
+  const lower = raw.toLowerCase();
+  if (lower.includes("api_key_invalid") || lower.includes("invalid api key") || lower.includes("401") || lower.includes("403")) {
+    return { formatted: `[Configuration Error - Gemini ${model}] ${raw}`, isAuthConfigError: true };
+  }
+  if (lower.includes("429") || lower.includes("resource_exhausted") || lower.includes("quota") || lower.includes("rate limit")) {
+    return { formatted: `[Quota / Rate Limit - Gemini ${model}] API quota or rate limit exceeded.`, isAuthConfigError: false };
+  }
+  if (lower.includes("timed out") || lower.includes("timeout")) {
+    return { formatted: `[Timeout Error - Gemini ${model}] ${raw}`, isAuthConfigError: false };
+  }
+  if (lower.includes("fetch failed") || lower.includes("enotfound") || lower.includes("econnrefused")) {
+    return { formatted: `[Network Error - Gemini ${model}] Unable to reach Gemini API.`, isAuthConfigError: false };
+  }
+  return { formatted: `[AI Service Error - Gemini ${model}] ${raw}`, isAuthConfigError: false };
+}
 
 export interface GeminiStructuredOutput {
   type: "reminder" | "list" | "note";
@@ -235,7 +252,7 @@ export async function processWithGemini(options: {
   let lastError: Error | null = null;
   for (const model of candidateModels) {
     try {
-      const config: Record<string, any> = {
+      const config: NonNullable<Parameters<typeof ai.models.generateContent>[0]["config"]> = {
         systemInstruction,
         responseMimeType: "application/json",
         responseSchema: GEMINI_RESPONSE_SCHEMA,
@@ -266,22 +283,19 @@ export async function processWithGemini(options: {
       return parsed;
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
-      const classified = classifyError(lastError, `Gemini ${model}`);
-      console.warn(`[AI] ${classified.formatted}`);
+      const { formatted, isAuthConfigError } = formatGeminiError(lastError, model);
+      console.warn(`[AI] ${formatted}`);
 
       // Fast-abort if API key itself is invalid/unauthorized so we don't waste retries
-      if (
-        classified.category === "Configuration Error" ||
-        classified.category === "Authentication Error"
-      ) {
-        throw new Error(classified.formatted);
+      if (isAuthConfigError) {
+        throw new Error(formatted);
       }
     }
   }
 
   if (lastError) {
-    const classified = classifyError(lastError, "Gemini AI");
-    throw new Error(classified.formatted);
+    const { formatted } = formatGeminiError(lastError, "AI");
+    throw new Error(formatted);
   }
   throw new Error("[AI Service Error - Gemini AI] All Gemini models failed to respond.");
 }
