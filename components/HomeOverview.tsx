@@ -26,9 +26,9 @@ import { ItemRecord } from "@/components/ItemCard";
 import { cleanChecklistItem } from "@/lib/checklist-cleaner";
 import { formatAudioDuration, formatReadableDueDate } from "@/lib/date-utils";
 import { formatDetailedError } from "@/lib/error-utils";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -229,7 +229,8 @@ function CompactHomeCard({
           onCardClick();
         }
       }}
-      className={`group relative flex items-center gap-3 rounded-2xl border px-3.5 py-4 shadow-xs transition-all hover:shadow-md active:scale-[0.995] cursor-pointer ${styles.container}`}
+      className={`group relative flex items-center gap-3 rounded-2xl border px-3.5 py-3.5 shadow-xs transition-shadow hover:shadow-md cursor-pointer ${isMenuOpen ? "z-50" : "z-0"
+        } ${styles.container}`}
     >
       {/* Left Type Icon */}
       <div
@@ -267,6 +268,8 @@ function CompactHomeCard({
       <div
         className="flex items-center gap-0.5 shrink-0"
         onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
       >
         {canPin && (
           <button
@@ -295,7 +298,7 @@ function CompactHomeCard({
           </button>
 
           {isMenuOpen && (
-            <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl border border-zinc-200/90 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#19152e] z-40 animate-in fade-in slide-in-from-top-1">
+            <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl border border-zinc-200/90 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#19152e] z-50">
               {isReminder && onToggleDone && (
                 <button
                   type="button"
@@ -435,6 +438,10 @@ export function HomeOverview({
     },
     []
   );
+
+  const handleCloseMenu = useCallback(() => {
+    setOpenMenuId(null);
+  }, []);
 
   const isFiltered = Boolean(searchQuery.trim() || selectedTag);
 
@@ -627,8 +634,15 @@ export function HomeOverview({
   const totalDisplayedCards =
     reminders.length + lists.length + notes.length + displayedTeamEntries.length;
 
+  const reminderSectionHasOpenMenu = reminders.some((r) => openMenuId === r._id);
+  const listSectionHasOpenMenu = lists.some((l) => openMenuId === l._id);
+  const noteSectionHasOpenMenu = notes.some((n) => openMenuId === n._id);
+  const teamSectionHasOpenMenu = displayedTeamEntries.some(
+    ({ item }) => openMenuId === `team-${item._id}`
+  );
+
   return (
-    <div className="space-y-3 pb-4">
+    <div className="space-y-4 pb-4">
       {/* Headless subscriptions for team upcoming reminders */}
       {myTeams?.map((team) => (
         <TeamUpcomingCollector
@@ -639,136 +653,174 @@ export function HomeOverview({
         />
       ))}
 
-      {/* Upcoming Reminder Card (Amber) */}
-      {reminders.map((item) => {
-        const badge = getReminderBadge(item);
-        const dueLabel = item.dueDate
-          ? formatReadableDueDate(item.dueDate)
-          : item.content?.trim() || "Reminder";
+      {/* Upcoming Reminder Section (Amber) */}
+      {reminders.length > 0 && (
+        <section className={`relative space-y-1.5 ${reminderSectionHasOpenMenu ? "z-40" : "z-0"}`}>
+          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            {isFiltered ? `Reminders (${reminders.length})` : "Upcoming Reminder"}
+          </p>
+          <div className="space-y-2.5">
+            {reminders.map((item) => {
+              const badge = getReminderBadge(item);
+              const dueLabel = item.dueDate
+                ? formatReadableDueDate(item.dueDate)
+                : item.content?.trim() || "Reminder";
 
-        return (
-          <CompactHomeCard
-            key={item._id}
-            variant="reminder"
-            title={item.title}
-            badgeText={badge.text}
-            badgeClassName={badge.className}
-            subtitle={dueLabel}
-            subtitleIcon="clock"
-            isPinned={item.isPinned}
-            isReminder={true}
-            isReminderCompleted={item.reminderStatus === "completed"}
-            isMenuOpen={openMenuId === item._id}
-            onToggleMenu={() =>
-              setOpenMenuId(openMenuId === item._id ? null : item._id)
-            }
-            onCloseMenu={() => setOpenMenuId(null)}
-            onCardClick={() => onNavigateToItem(item)}
-            onTogglePin={() => handleTogglePin(item)}
-            onToggleDone={() => handleToggleDone(item)}
-            onEdit={() => onEditItem(item)}
-            onViewInSection={() => onNavigateToItem(item)}
-            viewInSectionLabel="View in Reminders"
-            onRequestDelete={() => setItemPendingDelete(item)}
-          />
-        );
-      })}
+              return (
+                <CompactHomeCard
+                  key={item._id}
+                  variant="reminder"
+                  title={item.title}
+                  badgeText={badge.text}
+                  badgeClassName={badge.className}
+                  subtitle={dueLabel}
+                  subtitleIcon="clock"
+                  isPinned={item.isPinned}
+                  isReminder={true}
+                  isReminderCompleted={item.reminderStatus === "completed"}
+                  isMenuOpen={openMenuId === item._id}
+                  onToggleMenu={() =>
+                    setOpenMenuId(openMenuId === item._id ? null : item._id)
+                  }
+                  onCloseMenu={handleCloseMenu}
+                  onCardClick={() => onNavigateToItem(item)}
+                  onTogglePin={() => handleTogglePin(item)}
+                  onToggleDone={() => handleToggleDone(item)}
+                  onEdit={() => onEditItem(item)}
+                  onViewInSection={() => onNavigateToItem(item)}
+                  viewInSectionLabel="View in Reminders"
+                  onRequestDelete={() => setItemPendingDelete(item)}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-      {/* Recent List Card (Emerald) */}
-      {lists.map((item) => (
-        <CompactHomeCard
-          key={item._id}
-          variant="list"
-          title={item.title}
-          badgeText="List"
-          subtitle={getListSubtitle(item)}
-          subtitleIcon="check"
-          isPinned={item.isPinned}
-          isMenuOpen={openMenuId === item._id}
-          onToggleMenu={() =>
-            setOpenMenuId(openMenuId === item._id ? null : item._id)
-          }
-          onCloseMenu={() => setOpenMenuId(null)}
-          onCardClick={() => onNavigateToItem(item)}
-          onTogglePin={() => handleTogglePin(item)}
-          onEdit={() => onEditItem(item)}
-          onViewInSection={() => onNavigateToItem(item)}
-          viewInSectionLabel="View in Lists"
-          onRequestDelete={() => setItemPendingDelete(item)}
-        />
-      ))}
+      {/* Latest List Section (Emerald) */}
+      {lists.length > 0 && (
+        <section className={`relative space-y-1.5 ${listSectionHasOpenMenu ? "z-40" : "z-0"}`}>
+          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            {isFiltered ? `Lists (${lists.length})` : "Latest List"}
+          </p>
+          <div className="space-y-2.5">
+            {lists.map((item) => (
+              <CompactHomeCard
+                key={item._id}
+                variant="list"
+                title={item.title}
+                badgeText="List"
+                subtitle={getListSubtitle(item)}
+                subtitleIcon="check"
+                isPinned={item.isPinned}
+                isMenuOpen={openMenuId === item._id}
+                onToggleMenu={() =>
+                  setOpenMenuId(openMenuId === item._id ? null : item._id)
+                }
+                onCloseMenu={handleCloseMenu}
+                onCardClick={() => onNavigateToItem(item)}
+                onTogglePin={() => handleTogglePin(item)}
+                onEdit={() => onEditItem(item)}
+                onViewInSection={() => onNavigateToItem(item)}
+                viewInSectionLabel="View in Lists"
+                onRequestDelete={() => setItemPendingDelete(item)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-      {/* Last Added Note Card (Sky Blue) */}
-      {notes.map((item) => (
-        <CompactHomeCard
-          key={item._id}
-          variant="note"
-          title={item.title}
-          badgeText="Note"
-          subtitle={getNoteSubtitle(item)}
-          subtitleIcon="none"
-          isPinned={item.isPinned}
-          isMenuOpen={openMenuId === item._id}
-          onToggleMenu={() =>
-            setOpenMenuId(openMenuId === item._id ? null : item._id)
-          }
-          onCloseMenu={() => setOpenMenuId(null)}
-          onCardClick={() => onNavigateToItem(item)}
-          onTogglePin={() => handleTogglePin(item)}
-          onEdit={() => onEditItem(item)}
-          onViewInSection={() => onNavigateToItem(item)}
-          viewInSectionLabel="View in Notes"
-          onRequestDelete={() => setItemPendingDelete(item)}
-        />
-      ))}
+      {/* Latest Note Section (Sky Blue) */}
+      {notes.length > 0 && (
+        <section className={`relative space-y-1.5 ${noteSectionHasOpenMenu ? "z-40" : "z-0"}`}>
+          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            {isFiltered ? `Notes (${notes.length})` : "Latest Note"}
+          </p>
+          <div className="space-y-2.5">
+            {notes.map((item) => (
+              <CompactHomeCard
+                key={item._id}
+                variant="note"
+                title={item.title}
+                badgeText="Note"
+                subtitle={getNoteSubtitle(item)}
+                subtitleIcon="none"
+                isPinned={item.isPinned}
+                isMenuOpen={openMenuId === item._id}
+                onToggleMenu={() =>
+                  setOpenMenuId(openMenuId === item._id ? null : item._id)
+                }
+                onCloseMenu={handleCloseMenu}
+                onCardClick={() => onNavigateToItem(item)}
+                onTogglePin={() => handleTogglePin(item)}
+                onEdit={() => onEditItem(item)}
+                onViewInSection={() => onNavigateToItem(item)}
+                viewInSectionLabel="View in Notes"
+                onRequestDelete={() => setItemPendingDelete(item)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-      {/* Upcoming Team Reminder Card (Purple) */}
-      {displayedTeamEntries.map(({ team, item }) => {
-        const isCreator =
-          item.userId && String(item.userId) === String(userId);
-        const isAdminOrOwner =
-          team.userRole === "owner" || team.userRole === "admin";
-        const isCompletedForUser =
-          Boolean(item.completedByUserIds?.includes(userId)) ||
-          item.reminderStatus === "completed";
-        const isOverdue =
-          !isCompletedForUser &&
-          Boolean(item.dueDate && currentTime > 0 && item.dueDate < currentTime);
-        const canManage = Boolean(isCreator || isAdminOrOwner);
-        const canDelete = canManage || isCompletedForUser || isOverdue;
+      {/* Upcoming Team Reminder Section (Purple) */}
+      {displayedTeamEntries.length > 0 && (
+        <section className={`relative space-y-1.5 ${teamSectionHasOpenMenu ? "z-40" : "z-0"}`}>
+          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+            {isFiltered
+              ? `Team Reminders (${displayedTeamEntries.length})`
+              : "Upcoming Team Reminder"}
+          </p>
+          <div className="space-y-2.5">
+            {displayedTeamEntries.map(({ team, item }) => {
+              const isCreator =
+                item.userId && String(item.userId) === String(userId);
+              const isAdminOrOwner =
+                team.userRole === "owner" || team.userRole === "admin";
+              const isCompletedForUser =
+                Boolean(item.completedByUserIds?.includes(userId)) ||
+                item.reminderStatus === "completed";
+              const isOverdue =
+                !isCompletedForUser &&
+                Boolean(item.dueDate && currentTime > 0 && item.dueDate < currentTime);
+              const canManage = Boolean(isCreator || isAdminOrOwner);
+              const canDelete = canManage || isCompletedForUser || isOverdue;
 
-        const dueSuffix = item.dueDate
-          ? ` · ${formatReadableDueDate(item.dueDate)}`
-          : "";
-        const subtitleText = `${item.title}${dueSuffix}`;
-        const menuKey = `team-${item._id}`;
+              const dueSuffix = item.dueDate
+                ? ` · ${formatReadableDueDate(item.dueDate)}`
+                : "";
+              const subtitleText = `${item.title}${dueSuffix}`;
+              const menuKey = `team-${item._id}`;
 
-        return (
-          <CompactHomeCard
-            key={item._id}
-            variant="team"
-            title={`Team: ${team.name}`}
-            badgeText="Team"
-            subtitle={subtitleText}
-            subtitleIcon="clock"
-            isPinned={Boolean(item.isPinned)}
-            canPin={canManage}
-            canEdit={canManage}
-            canDelete={canDelete}
-            isMenuOpen={openMenuId === menuKey}
-            onToggleMenu={() =>
-              setOpenMenuId(openMenuId === menuKey ? null : menuKey)
-            }
-            onCloseMenu={() => setOpenMenuId(null)}
-            onCardClick={() => onOpenTeamReminder(team._id, item._id)}
-            onTogglePin={() => handleTogglePin(item)}
-            onEdit={() => onEditItem(item)}
-            onViewInSection={() => onOpenTeamReminder(team._id, item._id)}
-            viewInSectionLabel="Open Team"
-            onRequestDelete={() => setItemPendingDelete(item)}
-          />
-        );
-      })}
+              return (
+                <CompactHomeCard
+                  key={item._id}
+                  variant="team"
+                  title={`Team: ${team.name}`}
+                  badgeText="Team"
+                  subtitle={subtitleText}
+                  subtitleIcon="clock"
+                  isPinned={Boolean(item.isPinned)}
+                  canPin={canManage}
+                  canEdit={canManage}
+                  canDelete={canDelete}
+                  isMenuOpen={openMenuId === menuKey}
+                  onToggleMenu={() =>
+                    setOpenMenuId(openMenuId === menuKey ? null : menuKey)
+                  }
+                  onCloseMenu={handleCloseMenu}
+                  onCardClick={() => onOpenTeamReminder(team._id, item._id)}
+                  onTogglePin={() => handleTogglePin(item)}
+                  onEdit={() => onEditItem(item)}
+                  onViewInSection={() => onOpenTeamReminder(team._id, item._id)}
+                  viewInSectionLabel="Open Team"
+                  onRequestDelete={() => setItemPendingDelete(item)}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Empty Search / No Items Fallback */}
       {totalDisplayedCards === 0 && (
@@ -818,10 +870,12 @@ export function HomeOverview({
             <AlertDialogCancel disabled={isDeleting} className="cursor-pointer">
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction
+            <Button
+              type="button"
+              variant="destructive"
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className="bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+              className="!bg-rose-600 !text-white hover:!bg-rose-700 cursor-pointer"
             >
               {isDeleting ? (
                 <>
@@ -831,7 +885,7 @@ export function HomeOverview({
               ) : (
                 "Delete"
               )}
-            </AlertDialogAction>
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

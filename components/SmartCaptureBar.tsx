@@ -147,6 +147,74 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
     };
   }, [isRecording, isProcessing, startRecording]);
 
+  const buildMultiReminderData = (
+    multi: NonNullable<ReturnType<typeof parseMultipleReminders>>,
+    fullText: string,
+    audioData?: {
+      audioBlob: Blob;
+      audioDuration: number;
+      audioPreviewUrl?: string;
+    },
+    presetTeam?: {
+      teamId?: Id<"teams">;
+      teamName?: string;
+      isTeamAmbiguous?: boolean;
+      ambiguousTeams?: Array<{ id: string; name: string }>;
+    }
+  ): StructuredItemData => {
+    const teamsList = userTeams?.map((t) => ({ id: t._id, name: t.name })) || [];
+    const matchResult = presetTeam?.teamId || presetTeam?.isTeamAmbiguous
+      ? null
+      : matchTeamDestination(fullText, teamsList);
+    const teamId = presetTeam?.teamId ?? (matchResult?.teamId ? (matchResult.teamId as Id<"teams">) : undefined);
+    const teamName = presetTeam?.teamName ?? (matchResult?.teamName || undefined);
+    const isTeamAmbiguous = presetTeam?.isTeamAmbiguous ?? (matchResult?.isAmbiguous || false);
+    const ambiguousTeams = presetTeam?.ambiguousTeams ?? matchResult?.ambiguousTeams;
+
+    const items: StructuredItemData[] = multi.map((m) => {
+      const isDaily = m.recurrenceMode === "daily";
+      const itemTitle = teamName ? cleanTeamDestinationText(m.title || "Reminder", teamName) : (m.title || "Reminder");
+      return {
+        type: "reminder",
+        title: itemTitle,
+        content: cleanReminderContent(
+          itemTitle + (m.dueDateLocal ? ` scheduled for ${m.dueDateLocal}` : "")
+        ),
+        dueDate: m.dueDate,
+        dueDateLocal: m.dueDateLocal,
+        recurrenceMode: m.recurrenceMode || "once",
+        recurrenceDays: m.recurrenceDays,
+        isDaily,
+        teamId,
+        teamName,
+        isTeamAmbiguous,
+        ambiguousTeams,
+        ...(audioData || {}),
+        tags: audioData
+          ? ["#reminder", "#voice"]
+          : ["#reminder", isDaily ? "#daily" : "#task"],
+      };
+    });
+
+    return {
+      type: "reminder",
+      title: items[0].title,
+      content: cleanReminderContent(fullText),
+      dueDate: items[0].dueDate,
+      dueDateLocal: items[0].dueDateLocal,
+      recurrenceMode: items[0].recurrenceMode,
+      recurrenceDays: items[0].recurrenceDays,
+      isDaily: items[0].isDaily,
+      teamId,
+      teamName,
+      isTeamAmbiguous,
+      ambiguousTeams,
+      ...(audioData || {}),
+      tags: audioData ? ["#reminder", "#voice"] : ["#reminder"],
+      items,
+    };
+  };
+
   /**
    * Creates a preview using local parsing when the API fails.
    */
@@ -160,60 +228,10 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
   ): StructuredItemData => {
     const offset = new Date().getTimezoneOffset();
 
-    // Check for multiple distinct reminders first unless explicit list intent
-    if (!isExplicitListRequest(text)) {
-      const multi = parseMultipleReminders(text, new Date(), offset);
-      if (multi && multi.length > 1) {
-        const teamsList = userTeams?.map((t) => ({ id: t._id, name: t.name })) || [];
-        const matchResult = matchTeamDestination(text, teamsList);
-        const teamId = matchResult.teamId ? (matchResult.teamId as Id<"teams">) : undefined;
-        const teamName = matchResult.teamName || undefined;
-        const isTeamAmbiguous = matchResult.isAmbiguous;
-        const ambiguousTeams = matchResult.ambiguousTeams;
-
-        const items: StructuredItemData[] = multi.map((m) => {
-          const isDaily = m.recurrenceMode === "daily";
-          const itemTitle = teamName ? cleanTeamDestinationText(m.title || "Reminder", teamName) : (m.title || "Reminder");
-          return {
-            type: "reminder",
-            title: itemTitle,
-            content: cleanReminderContent(
-              itemTitle + (m.dueDateLocal ? ` scheduled for ${m.dueDateLocal}` : "")
-            ),
-            dueDate: m.dueDate,
-            dueDateLocal: m.dueDateLocal,
-            recurrenceMode: m.recurrenceMode || "once",
-            recurrenceDays: m.recurrenceDays,
-            isDaily,
-            teamId,
-            teamName,
-            isTeamAmbiguous,
-            ambiguousTeams,
-            ...(audioData || {}),
-            tags: audioData
-              ? ["#reminder", "#voice"]
-              : ["#reminder", isDaily ? "#daily" : "#task"],
-          };
-        });
-
-        return {
-          type: "reminder",
-          title: items[0].title,
-          content: cleanReminderContent(text),
-          dueDate: items[0].dueDate,
-          dueDateLocal: items[0].dueDateLocal,
-          recurrenceMode: items[0].recurrenceMode,
-          recurrenceDays: items[0].recurrenceDays,
-          isDaily: items[0].isDaily,
-          teamId,
-          teamName,
-          isTeamAmbiguous,
-          ambiguousTeams,
-          ...(audioData || {}),
-          tags: audioData ? ["#reminder", "#voice"] : ["#reminder"],
-          items,
-        };
-      }
+    // Multi-reminder detection runs first so timed multi-task inputs never get treated as a static list
+    const multi = parseMultipleReminders(text, new Date(), offset);
+    if (multi && multi.length > 1) {
+      return buildMultiReminderData(multi, text, audioData);
     }
 
     const natural = parseNaturalReminder(
@@ -330,6 +348,21 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
         ...(audioData || {}),
         items: itemsWithAudio,
       };
+    }
+
+    // Client-side recovery if API merged multiple timed reminders into a single item
+    const sourceText = text || data.rawTranscript || "";
+    if (sourceText) {
+      const offset = new Date().getTimezoneOffset();
+      const recoveredMulti = parseMultipleReminders(sourceText, new Date(), offset);
+      if (recoveredMulti && recoveredMulti.length > 1) {
+        return buildMultiReminderData(recoveredMulti, sourceText, audioData, {
+          teamId: data.teamId,
+          teamName: data.teamName,
+          isTeamAmbiguous: data.isTeamAmbiguous,
+          ambiguousTeams: data.ambiguousTeams,
+        });
+      }
     }
 
     // If the API classified it as a list OR returned checklist items, preserve as a list!
@@ -666,10 +699,11 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
           }));
         }
 
-        if (text) {
+        const transcriptForRecovery = text || data.rawTranscription || "";
+        if (transcriptForRecovery) {
           finalPreview = correctApiClassification(
             finalPreview,
-            text,
+            transcriptForRecovery,
             {
               audioBlob: sanitizedBlob,
               audioDuration: result.duration,

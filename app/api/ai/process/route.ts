@@ -177,6 +177,76 @@ function resolveTeam(
   };
 }
 
+function formatMultiRemindersList(
+  entries: Array<{
+    title: string;
+    content?: string;
+    dueDate?: number;
+    dueDateLocal?: string;
+    recurrenceMode?: string;
+    recurrenceDays?: number[];
+  }>,
+  rawText: string,
+  clientTimezoneOffset: number | undefined,
+  refDate: Date,
+  teamResult: ReturnType<typeof resolveTeam>
+): FormattedItem[] {
+  return entries.map((r) => {
+    let dueDate = r.dueDate;
+    let dueDateLocal = r.dueDateLocal || undefined;
+
+    if ((!dueDate || !Number.isFinite(dueDate)) && dueDateLocal) {
+      try {
+        dueDate = parseLocalDatetime(dueDateLocal, clientTimezoneOffset);
+      } catch { }
+    }
+
+    if (!dueDate || !Number.isFinite(dueDate)) {
+      const natural = parseNaturalReminder(
+        r.content || r.title || rawText,
+        refDate,
+        clientTimezoneOffset
+      );
+      if (natural.dueDate) {
+        dueDate = natural.dueDate;
+        dueDateLocal = dueDateLocal || natural.dueDateLocal;
+      }
+    }
+
+    let title = cleanReminderTitle(r.title || "Reminder");
+    let content = cleanReminderContent(r.content || title);
+    if (teamResult.detectedTeamName) {
+      title = cleanTeamDestinationText(title, teamResult.detectedTeamName);
+      content = cleanTeamDestinationText(content, teamResult.detectedTeamName);
+    }
+
+    const { recurrenceMode, recurrenceDays } = normalizeRecurrence(
+      r.recurrenceMode,
+      r.recurrenceDays,
+      r.content || r.title || rawText,
+      dueDate,
+      refDate,
+      clientTimezoneOffset
+    );
+
+    return {
+      type: "reminder",
+      title,
+      content,
+      dueDate,
+      dueDateLocal: dueDateLocal ? dueDateLocal.slice(0, 16) : undefined,
+      recurrenceMode,
+      recurrenceDays,
+      isDaily: recurrenceMode === "daily",
+      tags: ["#reminder", "#task"],
+      teamId: teamResult.detectedTeamId,
+      teamName: teamResult.detectedTeamName,
+      isTeamAmbiguous: teamResult.isTeamAmbiguous,
+      ambiguousTeams: teamResult.ambiguousTeams,
+    };
+  });
+}
+
 function formatStructuredOutput(
   parsed: GeminiStructuredOutput,
   rawText: string,
@@ -187,6 +257,40 @@ function formatStructuredOutput(
   finalItem: FormattedItem;
   formattedItems: FormattedItem[];
 } {
+  const teamResult = resolveTeam(rawText, parsed.teamName, userTeams);
+
+  // Explicit multi-reminders returned by AI
+  if (Array.isArray(parsed.multipleReminders) && parsed.multipleReminders.length > 1) {
+    const formattedItems = formatMultiRemindersList(
+      parsed.multipleReminders,
+      rawText,
+      clientTimezoneOffset,
+      refDate,
+      teamResult
+    );
+    return { finalItem: formattedItems[0], formattedItems };
+  }
+
+  // Deterministic multi-reminder recovery if AI merged 2+ timed reminders into 1 reminder/list
+  const recoveredMulti = parseMultipleReminders(rawText, refDate, clientTimezoneOffset);
+  if (recoveredMulti && recoveredMulti.length > 1) {
+    const formattedItems = formatMultiRemindersList(
+      recoveredMulti.map((m) => ({
+        title: m.title,
+        content: m.title,
+        dueDate: m.dueDate,
+        dueDateLocal: m.dueDateLocal,
+        recurrenceMode: m.recurrenceMode,
+        recurrenceDays: m.recurrenceDays,
+      })),
+      rawText,
+      clientTimezoneOffset,
+      refDate,
+      teamResult
+    );
+    return { finalItem: formattedItems[0], formattedItems };
+  }
+
   // If list: checklist items must be populated and must remain personal
   if (parsed.type === "list") {
     const checklist: ChecklistItem[] = (parsed.checklist || [])
@@ -229,52 +333,6 @@ function formatStructuredOutput(
       ambiguousTeams: [],
     };
     return { finalItem, formattedItems: [] };
-  }
-
-  // If reminder: can be single or multiple
-  const teamResult = resolveTeam(rawText, parsed.teamName, userTeams);
-
-  // Check for multiple reminders
-  if (Array.isArray(parsed.multipleReminders) && parsed.multipleReminders.length > 1) {
-    const formattedItems: FormattedItem[] = parsed.multipleReminders.map((r) => {
-      let dueDate: number | undefined;
-      if (r.dueDateLocal) {
-        try {
-          dueDate = parseLocalDatetime(r.dueDateLocal, clientTimezoneOffset);
-        } catch { }
-      }
-      let title = cleanReminderTitle(r.title || "Reminder");
-      let content = cleanReminderContent(r.content || title);
-      if (teamResult.detectedTeamName) {
-        title = cleanTeamDestinationText(title, teamResult.detectedTeamName);
-        content = cleanTeamDestinationText(content, teamResult.detectedTeamName);
-      }
-      const { recurrenceMode, recurrenceDays } = normalizeRecurrence(
-        r.recurrenceMode,
-        r.recurrenceDays,
-        r.content || r.title || rawText,
-        dueDate,
-        refDate,
-        clientTimezoneOffset
-      );
-      return {
-        type: "reminder",
-        title,
-        content,
-        dueDate,
-        dueDateLocal: r.dueDateLocal,
-        recurrenceMode,
-        recurrenceDays,
-        isDaily: recurrenceMode === "daily",
-        tags: ["#reminder", "#task"],
-        teamId: teamResult.detectedTeamId,
-        teamName: teamResult.detectedTeamName,
-        isTeamAmbiguous: teamResult.isTeamAmbiguous,
-        ambiguousTeams: teamResult.ambiguousTeams,
-      };
-    });
-
-    return { finalItem: formattedItems[0], formattedItems };
   }
 
   // Single reminder

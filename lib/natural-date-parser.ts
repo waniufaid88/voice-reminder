@@ -920,33 +920,50 @@ export function parseMultipleReminders(
   const trimmed = rawText.trim();
   if (!trimmed) return null;
 
-  // Split on natural task transition boundaries:
-  // - "then", "and then", "after that", "and after that"
-  // - "and also", "also" (when followed by a verb/action or "i have to/i need to")
-  // - Semicolons ";" or newlines "\n"
-  const splitPattern =
-    /(?:,\s*(?:and\s+)?then\s+|\s+(?:and\s+)?then\s+|\s+(?:and\s+)?after\s+that\s+|\s+and\s+also\s+|;\s*|\n+)/i;
+  // Stage 1: Split on explicit task-sequence connectors & structural delimiters
+  // ("then", "and then", "after that", "and after that", ", after ...", "and also", ";", "\n")
+  // Carefully ignore relative offsets like "after 2 hours" / "after 15 minutes".
+  const explicitSplitPattern =
+    /(?:,\s*(?:and\s+)?then\s+|\s+(?:and\s+)?then\s+|\s+(?:and\s+)?after\s+that\s+|,\s*(?:and\s+)?after\s+(?!\d+\s*(?:minute|min|minutes|mins|hour|hr|hours|hrs|day|days)\b)|\s+(?:and\s+)?after\s+(?!\d+\s*(?:minute|min|minutes|mins|hour|hr|hours|hrs|day|days)\b)(?=(?:i\s+|we\s+|please\s+|remind\s+|call\s+|meet\s+|email\s+|send\s+|pay\s+|go\s+|take\s+|buy\s+|check\s+|visit\s+|finish\s+|submit\s+))|\s+and\s+also\s+|,\s*also\s+|;\s*|\n+)/i;
 
-  let segments = trimmed.split(splitPattern).map((s) => s.trim()).filter(Boolean);
+  const stage1Segments = trimmed
+    .split(explicitSplitPattern)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  // If segments <= 1, check for clauses separated by ", and " or " and " when multiple tasks/actions are mentioned
-  if (segments.length <= 1) {
-    const boundaryRegex =
-      /(?:,\s*(?:and\s+)?|\s+and\s+)(?=(?:(?:i\s+(?:will|have\s+to|need\s+to|must|should|got\s+to|gotta|am\s+going\s+to|'ll)|please\s+)?(?:call|phone|ring|pay|submit|attend|meet|send|email|buy|pick\s+up|clean|wash|take|drink|check|finish|complete|wake|visit|drop|collect|deliver|post|write|order|renew|cancel|book|schedule|remind|go|head|walk|run|exercise|workout|gym|study|read|cook|eat|sleep|start|leave|get|shop))\b)/i;
+  // Stage 2: Within each segment, also split on ", and ", ",", or " and " when 2+ sub-clauses
+  // independently carry their own scheduled time (protects weekday lists like "Mon, Wed and Fri at 7am").
+  const subClauseSplitPattern = /(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*)/i;
+  const finalSegments: string[] = [];
 
-    const candidateSegments = trimmed.split(boundaryRegex).map((s) => s.trim()).filter(Boolean);
-    if (candidateSegments.length >= 2) {
-      segments = candidateSegments;
+  for (const seg of stage1Segments) {
+    const subParts = seg
+      .split(subClauseSplitPattern)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (subParts.length >= 2) {
+      const timedSubCount = subParts.filter((sub) => {
+        const p = parseNaturalReminder(sub, referenceDate, clientTimezoneOffset);
+        return Boolean(p.detectedTime || p.dueDate);
+      }).length;
+
+      if (timedSubCount >= 2) {
+        finalSegments.push(...subParts);
+        continue;
+      }
     }
+
+    finalSegments.push(seg);
   }
 
-  if (segments.length <= 1) {
+  if (finalSegments.length <= 1) {
     return null;
   }
 
   const parsedReminders: ParsedNaturalReminder[] = [];
 
-  for (const seg of segments) {
+  for (const seg of finalSegments) {
     const parsed = parseNaturalReminder(seg, referenceDate, clientTimezoneOffset);
 
     // Each segment must qualify as a reminder or have a detectable scheduled time/day

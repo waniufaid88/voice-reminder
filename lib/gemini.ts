@@ -162,7 +162,7 @@ Timezone: ${options.userTimezone}
   * "Meeting with Alex in 2 hours." -> type: "reminder", recurrenceMode: "once"
 - CRITICAL RULES FOR RECURRENCE:
   * Whenever 2 or more specific days of the week are mentioned (or "every <weekday>", "weekdays", "weekends"), MUST set recurrenceMode: "custom" and fill recurrenceDays (0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat), and set dueDateLocal to the nearest upcoming matching day at the requested time.
-- If the input contains MULTIPLE distinct reminders with separate times (e.g. "Call mom at 11am and meet accountant tomorrow at 4pm"), set type: "reminder", fill "multipleReminders" with each reminder, and set the first one in the top-level fields.
+- If the input contains MULTIPLE distinct reminders with separate times (joined by "and", "then", commas, "after", "after that", semicolons, or newlines — e.g. "Call mom at 11am, email Rahul at 2pm, then go to gym at 6pm"), ALWAYS set type: "reminder" (never "list"), fill "multipleReminders" with every individual reminder and its own dueDateLocal, and set the first one in the top-level fields.
 
 3. "note":
 - MUST be chosen for informational statements, meeting summaries/agendas, journal reflections, learning notes, or general ideas that DO NOT specify multiple checklist items and DO NOT have a specific reminder due date/time.

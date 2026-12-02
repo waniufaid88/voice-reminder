@@ -62,6 +62,7 @@ export interface StructuredItemData {
   audioDuration?: number;
   audioPreviewUrl?: string;
   rawTranscript?: string;
+  rawTranscription?: string;
   isQuotaExhausted?: boolean;
   items?: StructuredItemData[];
   teamId?: Id<"teams">;
@@ -157,16 +158,41 @@ export function ItemPreviewDialog({
 
     // If multiple reminders were detected
     if (itemData.items && itemData.items.length > 1) {
+      const offset = new Date().getTimezoneOffset();
+      const fallbackLocal = formatLocalDatetime(Date.now());
       setIsBatchMode(true);
       setMultiReminders(
         itemData.items.map((it) => {
-          let dueDateLocal = it.dueDateLocal;
-          if (!dueDateLocal && it.dueDate) {
-            dueDateLocal = formatLocalDatetime(it.dueDate);
+          let finalDueDate = it.dueDate;
+          let dueDateLocal = it.dueDateLocal ? it.dueDateLocal.slice(0, 16) : "";
+
+          if (!dueDateLocal && finalDueDate) {
+            dueDateLocal = formatLocalDatetime(finalDueDate);
           }
+
+          if (!dueDateLocal) {
+            const natural = parseNaturalReminder(
+              it.content || it.title || "",
+              new Date(),
+              offset
+            );
+            if (natural.dueDate) {
+              finalDueDate = natural.dueDate;
+              dueDateLocal = natural.dueDateLocal || formatLocalDatetime(natural.dueDate);
+            }
+          }
+
+          if (!dueDateLocal) {
+            dueDateLocal = fallbackLocal;
+            finalDueDate = parseLocalDatetime(fallbackLocal, offset) ?? Date.now();
+          } else if (!finalDueDate) {
+            finalDueDate = parseLocalDatetime(dueDateLocal, offset) ?? null;
+          }
+
           return {
             ...it,
-            dueDateLocal: dueDateLocal || "",
+            dueDate: finalDueDate,
+            dueDateLocal,
           };
         })
       );
@@ -546,7 +572,7 @@ export function ItemPreviewDialog({
       {/* MULTI-REMINDER BATCH REVIEW VIEW                     */}
       {/* ---------------------------------------------------- */}
       {isMultiReminderMode ? (
-        <div className="flex flex-col flex-1 min-h-0 max-h-[calc(94vh-1.75rem)] sm:max-h-[calc(94vh-3rem)] overflow-hidden">
+        <div className="flex flex-col flex-1 min-h-0 max-h-[calc(88dvh-1.75rem)] sm:max-h-[calc(88dvh-3rem)] overflow-hidden">
           {/* Top fixed Header */}
           <DialogHeader className="shrink-0 pb-3">
             <div className="flex items-center justify-between">
@@ -1186,22 +1212,20 @@ export function ItemPreviewDialog({
               </div>
 
               {/* Single item save footer */}
-              <div className="shrink-0 sticky bottom-0  gap-3 pt-3 mt-3 border-t border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-900">
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={onClose}
-                    disabled={isSaving}
-                  >
-                    Cancel
-                  </Button>
+              <DialogFooter className="shrink-0 mt-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onClose}
+                  disabled={isSaving}
+                >
+                  Cancel
+                </Button>
 
-                  <Button type="submit" disabled={isSaving}>
-                    {isSaving ? "Saving..." : "Save Item"}
-                  </Button>
-                </DialogFooter>
-              </div>
+                <Button type="submit" disabled={isSaving}>
+                  {isSaving ? "Saving..." : "Save Item"}
+                </Button>
+              </DialogFooter>
             </form>
           </Form>
         </>
