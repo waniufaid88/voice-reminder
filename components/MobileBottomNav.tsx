@@ -1,87 +1,73 @@
 "use client";
 
-import { Home, Users, Mic, Bell, MoreHorizontal } from "lucide-react";
+import { Home, Bell, ListChecks, FilePenLine, Users } from "lucide-react";
+
+type NavTab = "all" | "note" | "reminder" | "list" | "teams";
 
 interface MobileBottomNavProps {
-  activeTab: "all" | "note" | "reminder" | "list" | "teams";
-  onTabChange: (tab: "all" | "note" | "reminder" | "list" | "teams") => void;
-  onStartVoice: () => void;
-  onFocusSearch: () => void;
-  onOpenMore: () => void;
+  activeTab: NavTab;
+  onTabChange: (tab: NavTab) => void;
 }
+
+const NAV_ITEMS: Array<{
+  tab: NavTab;
+  label: string;
+  Icon: typeof Home;
+}> = [
+  { tab: "all", label: "Home", Icon: Home },
+  { tab: "reminder", label: "Reminders", Icon: Bell },
+  { tab: "list", label: "Lists", Icon: ListChecks },
+  { tab: "note", label: "Notes", Icon: FilePenLine },
+  { tab: "teams", label: "Teams", Icon: Users },
+];
 
 export function MobileBottomNav({
   activeTab,
   onTabChange,
-  onStartVoice,
-  onFocusSearch,
-  onOpenMore,
 }: MobileBottomNavProps) {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#10111d]/95 backdrop-blur-lg border-t border-zinc-200/80 dark:border-white/[0.08] px-3 py-1.5 flex items-center justify-around select-none">
-      {/* Home */}
-      <button
-        type="button"
-        onClick={() => onTabChange("all")}
-        className={`flex flex-col items-center justify-center min-w-[56px] py-1 cursor-pointer transition-colors ${activeTab === "all"
-          ? "text-purple-600 dark:text-purple-400 font-semibold"
-          : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-          }`}
-      >
-        <Home className="h-5 w-5" />
-        <span className="text-[10px] mt-0.5">Home</span>
-      </button>
-
-      {/* Reminders */}
-      <button
-        type="button"
-        onClick={() => onTabChange("reminder")}
-        className={`flex flex-col items-center justify-center min-w-[56px] py-1 cursor-pointer transition-colors ${activeTab === "reminder"
-          ? "text-purple-600 dark:text-purple-400 font-semibold"
-          : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-          }`}
-      >
-        <Bell className="h-5 w-5" />
-        <span className="text-[10px] mt-0.5">Reminders</span>
-      </button>
-
-      {/* Center Floating Mic Button */}
-      <button
-        type="button"
-        onClick={onStartVoice}
-        aria-label="Start Voice Recording"
-        className="relative -mt-6 flex h-13 w-13 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/40 border-4 border-white dark:border-[#0c0d16] active:scale-95 transition-transform cursor-pointer"
-      >
-        <Mic className="h-6 w-6" />
-      </button>
-
-      {/* Teams - Prominently Highlighted */}
-      <button
-        type="button"
-        onClick={() => onTabChange("teams")}
-        className={`flex flex-col items-center justify-center min-w-[56px] py-1 cursor-pointer transition-colors relative ${activeTab === "teams"
-          ? "text-purple-600 dark:text-purple-400 font-bold"
-          : "text-zinc-500 hover:text-purple-600 dark:text-zinc-400 dark:hover:text-purple-300"
-          }`}
-      >
-        <div className="relative">
-          <Users className={`h-5 w-5 ${activeTab === "teams" ? "stroke-[2.5]" : ""}`} />
-          {activeTab === "teams" && (
-            <span className="absolute -top-1 -right-1 flex h-2 w-2 rounded-full bg-purple-600 animate-pulse" />
-          )}
-        </div>
-        <span className="text-[10px] mt-0.5">Teams</span>
-      </button>
-
-      {/* More / Settings */}
-      <button
-        type="button"
-        onClick={onOpenMore}
-        className="flex flex-col items-center justify-center min-w-[56px] py-1 text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer transition-colors"
-      >
-        <MoreHorizontal className="h-5 w-5" />
-        <span className="text-[10px] mt-0.5">More</span>
-      </button>
+    <nav
+      aria-label="Mobile navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 rounded-t-2xl border-t border-zinc-200/80 dark:border-purple-400/15 bg-white/95 dark:bg-[#110e24]/95 backdrop-blur-lg px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none shadow-[0_-8px_24px_-6px_rgba(0,0,0,0.2)]"
+    >
+      <div className="grid grid-cols-5 items-center">
+        {NAV_ITEMS.map(({ tab, label, Icon }) => {
+          const isActive = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => onTabChange(tab)}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex flex-col items-center justify-center py-1 cursor-pointer transition-colors ${
+                isActive
+                  ? "text-purple-600 dark:text-purple-400 font-semibold"
+                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-medium"
+              }`}
+            >
+              <Icon
+                className={`h-5 w-5 transition-transform ${
+                  isActive && tab === "all"
+                    ? "fill-purple-600 dark:fill-purple-500 text-purple-600 dark:text-purple-500"
+                    : isActive
+                      ? "stroke-[2.25]"
+                      : "stroke-[1.75]"
+                }`}
+              />
+              <span className="text-[11px] mt-1 leading-none tracking-tight">
+                {label}
+              </span>
+              <span
+                className={`mt-1.5 h-[2.5px] w-11 rounded-full transition-opacity ${
+                  isActive
+                    ? "bg-purple-600 dark:bg-purple-500 opacity-100"
+                    : "bg-transparent opacity-0"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }

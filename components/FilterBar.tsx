@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Bell, List, FileText, Layers, Search, X, Users } from "lucide-react";
+import { Bell, List, FileText, Home, Search, X, Users } from "lucide-react";
 
 interface FilterBarProps {
   activeTab: "all" | "note" | "reminder" | "list" | "teams";
@@ -81,6 +81,23 @@ export function FilterBar({
           ref={tabsContainerRef}
           className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1"
         >
+          {/* Home Tab */}
+          <button
+            ref={(el) => {
+              tabRefs.current.all = el;
+            }}
+            type="button"
+            onClick={() => onTabChange("all")}
+            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+              activeTab === "all"
+                ? "bg-purple-700 text-white shadow-sm shadow-purple-700/30 dark:bg-purple-600"
+                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
+            }`}
+          >
+            <Home className="h-3.5 w-3.5" />
+            <span>Home ({counts.all})</span>
+          </button>
+
           {/* Reminders Tab */}
           <button
             ref={(el) => {
@@ -130,23 +147,6 @@ export function FilterBar({
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Notes ({counts.note})</span>
-          </button>
-
-          {/* All Tab */}
-          <button
-            ref={(el) => {
-              tabRefs.current.all = el;
-            }}
-            type="button"
-            onClick={() => onTabChange("all")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
-              activeTab === "all"
-                ? "bg-purple-700 text-white shadow-sm shadow-purple-700/30 dark:bg-purple-600"
-                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>All ({counts.all})</span>
           </button>
 
           {/* Teams Tab - Prominently Highlighted */}

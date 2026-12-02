@@ -30,6 +30,8 @@ import { NotificationWatcher } from "@/components/NotificationWatcher";
 import { StructuredItemData } from "@/components/ItemPreviewDialog";
 import { TabBasedReminderDashboard } from "@/components/TabBasedReminderDashboard";
 import { TeamsSection } from "@/components/TeamsSection";
+import { HomeOverview, HomeTeamSummary } from "@/components/HomeOverview";
+import { MobileHeader } from "@/components/MobileHeader";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -70,8 +72,8 @@ export default function DashboardPage() {
   );
   const activeUser = userProfile || user;
 
-  // Filter & Search states
-  const [activeTab, setActiveTab] = useState<"all" | "note" | "reminder" | "list" | "teams">("reminder");
+  // Filter & Search states (Home is the default landing tab)
+  const [activeTab, setActiveTab] = useState<"all" | "note" | "reminder" | "list" | "teams">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<ItemRecord | null>(null);
@@ -168,8 +170,32 @@ export default function DashboardPage() {
     };
   }, [navigateToReminder]);
 
+  // Scroll & highlight targeted list/note when navigating from Home
+  useEffect(() => {
+    if (!targetReminderId || (activeTab !== "list" && activeTab !== "note")) {
+      return;
+    }
+
+    const scrollTimer = setTimeout(() => {
+      const el = document.getElementById(`item-${targetReminderId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 250);
+
+    const clearTimer = setTimeout(() => {
+      setTargetReminderId(null);
+    }, 3500);
+
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [targetReminderId, activeTab]);
+
   // Account Dialog (Mobile & Desktop)
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   // Full Profile Image Viewer Dialog (Displays profile image only, no settings)
   const [isProfileImageViewerOpen, setIsProfileImageViewerOpen] = useState(false);
@@ -566,6 +592,7 @@ export default function DashboardPage() {
   };
 
   const handleLogout = async () => {
+    setIsLogoutDialogOpen(false);
     setIsMobileMoreOpen(false);
     setIsProfileImageViewerOpen(false);
     setIsEditProfileOpen(false);
@@ -725,94 +752,110 @@ export default function DashboardPage() {
       {/* Background Reminder Alert Engine */}
       {user?._id && <NotificationWatcher userId={user._id as Id<"users">} />}
 
-      {/* Top Navbar (Original Web Header) */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/80">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
-              </svg>
+      {/* Fixed Top Header + Capture Bar */}
+      <div className="sticky top-0 z-40">
+        {/* Mobile Header (Brand + Profile Dropdown + Search) */}
+        <MobileHeader
+          userName={activeUser?.name}
+          userImage={activeUser?.image}
+          userInitial={userInitial}
+          avatarError={avatarError}
+          onAvatarError={() => setAvatarError(true)}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder={
+            activeTab === "teams" ? searchPlaceholder : "Search reminders, lists or notes..."
+          }
+          onEditProfile={() => setIsEditProfileOpen(true)}
+          onSelectTeams={() => setActiveTab("teams")}
+          onLogout={() => setIsLogoutDialogOpen(true)}
+        />
+
+        {/* Top Navbar (Desktop Web Header) */}
+        <header className="hidden md:block relative z-50 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/80">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+                </svg>
+              </div>
+              <div>
+                <span className="text-base font-extrabold tracking-tight">
+                  Voice<span className="text-indigo-600 dark:text-indigo-400">Reminder</span>
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="text-base font-extrabold tracking-tight">
-                Voice<span className="text-indigo-600 dark:text-indigo-400">Reminder</span>
-              </span>
+
+            {/* User profile picture & actions */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <ThemeToggle className="hidden md:inline-flex" />
+
+              {/* Desktop: Account details button (Teams, Profile, Settings) */}
+              {activeUser && (
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMoreOpen(true)}
+                  className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-100/70 hover:bg-zinc-200/80 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer shadow-2xs"
+                  title="Account Settings & Teams"
+                >
+                  <Users className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                  <span>Account</span>
+                </button>
+              )}
+
+              {/* Desktop: Sign out button */}
+              {activeUser && (
+                <button
+                  type="button"
+                  onClick={() => setIsLogoutDialogOpen(true)}
+                  className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/40 bg-rose-50/70 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 transition-colors cursor-pointer shadow-2xs"
+                  title="Sign out of your account"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Sign out</span>
+                </button>
+              )}
+
+              {/* Header: Profile picture only. When clicked, display full profile image only */}
+              {activeUser && (
+                <button
+                  type="button"
+                  onClick={() => setIsProfileImageViewerOpen(true)}
+                  className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 ring-purple-500/80 hover:ring-purple-500 overflow-hidden bg-white dark:bg-[#12131f] shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  aria-label="View Profile Photo"
+                  title="View Profile Photo"
+                >
+                  {activeUser.image && !avatarError ? (
+                    <img
+                      src={activeUser.image}
+                      alt={activeUser.name || "User avatar"}
+                      className="h-full w-full rounded-full object-cover"
+                      onError={() => setAvatarError(true)}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-extrabold text-xs select-none">
+                      {userInitial}
+                    </div>
+                  )}
+                </button>
+              )}
             </div>
           </div>
+        </header>
 
-          {/* User profile picture & actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <ThemeToggle className="hidden md:inline-flex" />
-
-            {/* Desktop: Account details button (Teams, Profile, Settings) */}
-            {activeUser && (
-              <button
-                type="button"
-                onClick={() => setIsMobileMoreOpen(true)}
-                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-100/70 hover:bg-zinc-200/80 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer shadow-2xs"
-                title="Account Settings & Teams"
-              >
-                <Users className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                <span>Account</span>
-              </button>
-            )}
-
-            {/* Desktop: Sign out button */}
-            {activeUser && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/40 bg-rose-50/70 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 transition-colors cursor-pointer shadow-2xs"
-                title="Sign out of your account"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sign out</span>
-              </button>
-            )}
-
-            {/* Header: Profile picture only. When clicked, display full profile image only */}
-            {activeUser && (
-              <button
-                type="button"
-                onClick={() => setIsProfileImageViewerOpen(true)}
-                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 ring-purple-500/80 hover:ring-purple-500 overflow-hidden bg-white dark:bg-[#12131f] shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                aria-label="View Profile Photo"
-                title="View Profile Photo"
-              >
-                {activeUser.image && !avatarError ? (
-                  <img
-                    src={activeUser.image}
-                    alt={activeUser.name || "User avatar"}
-                    className="h-full w-full rounded-full object-cover"
-                    onError={() => setAvatarError(true)}
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-extrabold text-xs select-none">
-                    {userInitial}
-                  </div>
-                )}
-              </button>
-            )}
+        {/* Fixed Smart Capture Bar (Mic + Text) */}
+        <div className="relative z-30 bg-zinc-50/95 dark:bg-[#0b0a17]/95 backdrop-blur-md border-b border-zinc-200/60 dark:border-white/[0.06]">
+          <div className="mx-auto max-w-5xl px-3 sm:px-6 pt-2.5 pb-2">
+            <SmartCaptureBar onSaveItem={handleSaveItem} userId={user?._id as Id<"users">} />
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Container */}
-      <main className="mx-auto max-w-5xl px-3 sm:px-6 pt-5 sm:pt-8 space-y-6 sm:space-y-8">
-        {/* Smart Capture Bar (Mic + Text) */}
-        <section className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-bold tracking-tight">Capture Thought</h1>
-            <span className="text-xs text-zinc-400">
-              Record voice or type text
-            </span>
-          </div>
-          <SmartCaptureBar onSaveItem={handleSaveItem} userId={user?._id as Id<"users">} />
-        </section>
-
-        {/* Filter & Search Bar */}
-        <section>
+      <main className="mx-auto max-w-5xl px-3 sm:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8">
+        {/* Filter & Search Bar (Desktop; mobile uses header search & bottom tabs) */}
+        <section className="hidden md:block">
           <FilterBar
             activeTab={activeTab}
             onTabChange={setActiveTab}
@@ -868,8 +911,41 @@ export default function DashboardPage() {
               onTargetHandled={() => setTargetReminderId(null)}
             />
           ) : null
+        ) : activeTab === "all" ? (
+          /* Clean Unified Home Overview Feed */
+          user?._id ? (
+            <HomeOverview
+              userId={user._id as Id<"users">}
+              rawItems={rawItems as ItemRecord[]}
+              myTeams={myTeams as HomeTeamSummary[] | undefined}
+              currentTime={currentTime}
+              searchQuery={searchQuery}
+              selectedTag={selectedTag}
+              onEditItem={setEditingItem}
+              onNavigateToItem={(item) => {
+                setTargetReminderId(item._id);
+                if (item.type === "reminder") {
+                  setActiveTab("reminder");
+                } else if (item.type === "list") {
+                  setListSubTab(isItemCompletedList(item) ? "completed" : "active");
+                  setActiveTab("list");
+                } else {
+                  setActiveTab("note");
+                }
+              }}
+              onOpenTeamReminder={(teamId, reminderId) => {
+                setTargetTeamId(teamId);
+                setTargetReminderId(reminderId ?? null);
+                setActiveTab("teams");
+              }}
+              onClearSearch={() => {
+                setSearchQuery("");
+                setSelectedTag(null);
+              }}
+            />
+          ) : null
         ) : (
-          /* Multi-type Dashboard Grid (All / Note / List) */
+          /* Multi-type Dashboard Grid (Note / List) */
           <div className="space-y-6 sm:space-y-8">
             {/* Dedicated Sub-tabs for Lists View (Active / Completed) */}
             {activeTab === "list" && (
@@ -928,22 +1004,6 @@ export default function DashboardPage() {
                     : "Lists where all checklist items are completed"}
                 </p>
               </div>
-            )}
-
-            {/* Tab-Based Reminders Section (Only on "All" tab when reminders exist) */}
-            {activeTab === "all" && user?._id && (
-              <TabBasedReminderDashboard
-                userId={user._id as Id<"users">}
-                currentTime={currentTime}
-                searchQuery={searchQuery}
-                selectedTag={selectedTag}
-                onEdit={setEditingItem}
-                title="Reminders"
-                hideIfEmpty={true}
-                onClearSearch={() => setSearchQuery("")}
-                targetReminderId={targetReminderId}
-                onTargetHandled={() => setTargetReminderId(null)}
-              />
             )}
 
             {/* Pinned Non-Reminder Items (Notes & Lists) - 5 by default with Show More / Show Less */}
@@ -1052,7 +1112,7 @@ export default function DashboardPage() {
             )}
 
             {/* Lists Section: Initially display 5 lists. If > 5 lists exist, display Show More... / Show Less */}
-            {regularLists.length > 0 && (activeTab === "all" || activeTab === "list") && (
+            {regularLists.length > 0 && activeTab === "list" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
@@ -1162,7 +1222,7 @@ export default function DashboardPage() {
             )}
 
             {/* Notes Section: Initially display 5 notes. If > 5 notes exist, display Show More... / Show Less */}
-            {regularNotes.length > 0 && (activeTab === "all" || activeTab === "note") && (
+            {regularNotes.length > 0 && activeTab === "note" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
@@ -1309,21 +1369,6 @@ export default function DashboardPage() {
                 )}
               </div>
             )}
-
-            {/* Empty state for "all" if completely empty */}
-            {activeTab === "all" && rawItems.length === 0 && (
-              <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 py-16 text-center dark:border-zinc-800">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 text-2xl">
-                  🎙️
-                </div>
-                <h3 className="mt-4 text-base font-bold text-zinc-900 dark:text-zinc-100">
-                  No notes, reminders or lists yet
-                </h3>
-                <p className="mt-1 text-xs text-zinc-500 max-w-sm">
-                  Click the microphone button above to record your voice, or type a task to let AI organize it automatically.
-                </p>
-              </div>
-            )}
           </div>
         )}
       </main>
@@ -1332,15 +1377,6 @@ export default function DashboardPage() {
       <MobileBottomNav
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onStartVoice={() => {
-          window.dispatchEvent(new CustomEvent("start-voice-recording"));
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-        onFocusSearch={() => {
-          const input = document.getElementById("dashboard-search-input");
-          input?.focus();
-        }}
-        onOpenMore={() => setIsMobileMoreOpen(true)}
       />
 
       {/* Edit Item Modal */}
@@ -1683,6 +1719,27 @@ export default function DashboardPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to sign out of your account?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleLogout}
+              className="bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+            >
+              Yes, Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Batch Delete Confirmation Dialog for Notes, Lists, and Pinned */}
       <AlertDialog open={isConfirmBatchDeleteOpen} onOpenChange={setIsConfirmBatchDeleteOpen}>
         <AlertDialogContent>

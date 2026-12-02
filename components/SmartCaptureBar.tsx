@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
+import { Check, Keyboard, Loader2, Mic } from "lucide-react";
 
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { WaveformVisualizer } from "./WaveformVisualizer";
@@ -424,10 +425,15 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
         }),
       });
 
-      let data: any = null;
+      let data: (StructuredItemData & { error?: string; aiWarning?: string }) | null = null;
       const responseText = await res.text();
       try {
-        data = responseText ? JSON.parse(responseText) : null;
+        data = responseText
+          ? (JSON.parse(responseText) as StructuredItemData & {
+            error?: string;
+            aiWarning?: string;
+          })
+          : null;
       } catch {
         data = null;
       }
@@ -572,10 +578,15 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
         body: formData,
       });
 
-      let data: any = null;
+      let data: (StructuredItemData & { error?: string; aiWarning?: string }) | null = null;
       const responseText = await res.text();
       try {
-        data = responseText ? JSON.parse(responseText) : null;
+        data = responseText
+          ? (JSON.parse(responseText) as StructuredItemData & {
+            error?: string;
+            aiWarning?: string;
+          })
+          : null;
       } catch {
         data = null;
       }
@@ -860,70 +871,86 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
           </div>
         ) : (
           /* Normal Capture Input Bar */
-          <form
-            onSubmit={handleSubmit(
-              handleTextSubmit,
-              handleTextError
-            )}
-            className="flex items-center gap-1.5 sm:gap-2.5 rounded-2xl border border-zinc-200/90 bg-white p-2 sm:p-2.5 shadow-sm transition-all focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-600/15 dark:border-white/[0.08] dark:bg-[#151624]"
-          >
-            <input
-              type="text"
-              id="capture-thought-input"
-              {...register("text")}
-              disabled={isProcessing}
-              placeholder="Type a note, reminder, or task..."
-              className="flex-1 bg-transparent px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder-zinc-500 min-w-0"
-            />
-
-            {/* Save Button */}
-            <Button
-              type="submit"
-              disabled={isProcessing || !typedText?.trim()}
-              size="sm"
-              className="h-10 px-4 sm:px-5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-purple-600/25 shrink-0 flex items-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
-              title="Save typed text"
+          <div>
+            <form
+              onSubmit={handleSubmit(
+                handleTextSubmit,
+                handleTextError
+              )}
+              className="flex items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white px-2.5 py-2 shadow-sm transition-all focus-within:border-purple-500/60 focus-within:ring-2 focus-within:ring-purple-500/20 dark:border-purple-400/20 dark:bg-[#19152e] dark:shadow-lg dark:shadow-black/25 dark:focus-within:border-purple-400/60"
             >
-              <span>Save</span>
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+              {/* Left Keyboard Focus Button + Divider */}
+              <button
+                type="button"
+                onClick={() => {
+                  const input = document.getElementById("capture-thought-input");
+                  input?.focus();
+                }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-900 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/15 dark:hover:text-white transition-colors cursor-pointer"
+                title="Focus text input"
+                aria-label="Focus text input"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            </Button>
+                <Keyboard className="h-4.5 w-4.5" />
+              </button>
 
-            {/* Mic Record Button */}
-            <button
-              type="button"
-              onClick={startRecording}
-              disabled={isProcessing}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#232438] dark:text-zinc-200 dark:hover:bg-[#2d2f49] transition-transform active:scale-95 focus:outline-none cursor-pointer"
-              title="Record voice note"
-              aria-label="Record voice note"
-            >
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+              <span className="h-6 w-px shrink-0 bg-zinc-200 dark:bg-white/15" aria-hidden="true" />
+
+              <input
+                type="text"
+                id="capture-thought-input"
+                {...register("text")}
+                disabled={isProcessing}
+                placeholder="Speak or type a reminder..."
+                className="flex-1 bg-transparent px-1.5 py-1.5 text-sm font-medium text-zinc-900 placeholder-zinc-400 focus:outline-none dark:text-white dark:placeholder-zinc-400 min-w-0"
+              />
+
+              {/* Subtle Decorative Waveform when idle and empty */}
+              {!typedText?.trim() && (
+                <div
+                  className="hidden xs:flex sm:flex items-center gap-[3px] px-1 opacity-75 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  {[5, 10, 7, 16, 22, 12, 18, 8, 5].map((h, idx) => (
+                    <span
+                      key={idx}
+                      className="w-[2.5px] rounded-full bg-purple-500/45 dark:bg-purple-400/45"
+                      style={{ height: `${h}px` }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Save Button (shown cleanly when text is typed) */}
+              {typedText?.trim() && (
+                <Button
+                  type="submit"
+                  disabled={isProcessing}
+                  size="sm"
+                  className="h-9 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs shadow-xs shrink-0 flex items-center gap-1 transition-all cursor-pointer"
+                  title="Save typed text"
+                >
+                  {isProcessing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Check className="h-3.5 w-3.5" />
+                  )}
+                  <span>Save</span>
+                </Button>
+              )}
+
+              {/* Prominent Circular Mic Record Button */}
+              <button
+                type="button"
+                onClick={startRecording}
+                disabled={isProcessing}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#9333ea] to-[#7c3aed] text-white ring-2 ring-purple-500/20 dark:ring-white/15 shadow-md shadow-purple-600/25 hover:brightness-110 transition-transform active:scale-95 focus:outline-none cursor-pointer disabled:opacity-50"
+                title="Record voice note"
+                aria-label="Record voice note"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"
-                />
-              </svg>
-            </button>
-          </form>
+                <Mic className="h-5 w-5" />
+              </button>
+            </form>
+          </div>
         )}
       </div>
 
