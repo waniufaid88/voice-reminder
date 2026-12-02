@@ -210,6 +210,25 @@ export default function DashboardPage() {
   const [profileError, setProfileError] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const stickyHeaderRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = stickyHeaderRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const updateHeight = () => {
+      document.documentElement.style.setProperty(
+        "--sticky-header-height",
+        `${el.offsetHeight}px`
+      );
+    };
+
+    updateHeight();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [authLoading]);
 
   useEffect(() => {
     setAvatarError(false);
@@ -753,7 +772,7 @@ export default function DashboardPage() {
       {user?._id && <NotificationWatcher userId={user._id as Id<"users">} />}
 
       {/* Fixed Top Header + Capture Bar */}
-      <div className="sticky top-0 z-40">
+      <div ref={stickyHeaderRef} className="sticky top-0 z-40">
         {/* Mobile Header (Brand + Profile Dropdown + Search) */}
         <MobileHeader
           userName={activeUser?.name}
@@ -947,9 +966,12 @@ export default function DashboardPage() {
         ) : (
           /* Multi-type Dashboard Grid (Note / List) */
           <div className="space-y-6 sm:space-y-8">
-            {/* Dedicated Sub-tabs for Lists View (Active / Completed) */}
+            {/* Dedicated Sub-tabs for Lists View (Active / Completed) — sticky below header */}
             {activeTab === "list" && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-zinc-200/80 dark:border-zinc-800/80">
+              <div
+                className="sticky z-20 -mx-1 px-1 py-2 bg-zinc-50/95 dark:bg-zinc-950/95 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-zinc-200/80 dark:border-zinc-800/80"
+                style={{ top: "var(--sticky-header-height, 136px)" }}
+              >
                 <div className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-200/60 p-1.5 dark:bg-zinc-800/60 backdrop-blur-xs w-full sm:w-auto sm:min-w-[280px]">
                   {/* Active Sub-tab */}
                   <button

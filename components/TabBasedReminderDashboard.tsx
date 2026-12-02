@@ -28,6 +28,7 @@ interface TabBasedReminderDashboardProps {
   onEdit: (item: ItemRecord) => void;
   title?: string;
   hideIfEmpty?: boolean;
+  hideSortLabel?: boolean;
   onClearSearch?: () => void;
   targetReminderId?: string | null;
   onTargetHandled?: () => void;
@@ -42,6 +43,7 @@ export function TabBasedReminderDashboard({
   onEdit,
   title,
   hideIfEmpty = false,
+  hideSortLabel = false,
   onClearSearch,
   targetReminderId,
   onTargetHandled,
@@ -331,104 +333,115 @@ export function TabBasedReminderDashboard({
         </div>
       )}
 
-      {/* 1. Dashboard Design: Three buttons/tabs [ Upcoming ] [ Overdue ] [ Completed ] */}
-      {/* Mobile-optimized: responsive padding, font sizing, and touch targets */}
-      <div className="grid grid-cols-3 gap-1 sm:gap-2 rounded-2xl border border-zinc-200/80 dark:border-white/[0.07] bg-zinc-100/90 dark:bg-[#151624] p-1 sm:p-1.5">
-        {/* Tab 1: Upcoming (Default) */}
-        <button
-          type="button"
-          onClick={() => setActiveTab("upcoming")}
-          className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "upcoming"
-            ? "bg-amber-600 text-white shadow-sm shadow-amber-600/30"
-            : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
-            }`}
-        >
-          <span className="text-xs sm:text-sm">🔔</span>
-          <span className="truncate">Upcoming</span>
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "upcoming"
-              ? "bg-amber-700/80 text-white"
-              : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+      {/* 1. Dashboard Design: Three sticky buttons/tabs [ Upcoming ] [ Overdue ] [ Completed ] */}
+      <div
+        className="sticky z-20 -mx-1 px-1 py-2 bg-zinc-50/95 dark:bg-zinc-950/95 backdrop-blur-md"
+        style={{ top: "var(--sticky-header-height, 136px)" }}
+      >
+        <div className="grid grid-cols-3 gap-1 sm:gap-2 rounded-2xl border border-zinc-200/80 dark:border-white/[0.07] bg-zinc-100/90 dark:bg-[#151624] p-1 sm:p-1.5">
+          {/* Tab 1: Upcoming (Default) */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("upcoming")}
+            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "upcoming"
+              ? "bg-amber-600 text-white shadow-sm shadow-amber-600/30"
+              : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
               }`}
           >
-            {upcomingCount}
-          </span>
-        </button>
-
-        {/* Tab 2: Overdue */}
-        <button
-          type="button"
-          onClick={() => setActiveTab("overdue")}
-          className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "overdue"
-            ? "bg-rose-600 text-white shadow-sm shadow-rose-600/30"
-            : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
-            }`}
-        >
-          <span className="text-xs sm:text-sm">⚠️</span>
-          <span className="truncate">Overdue</span>
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "overdue"
-              ? "bg-rose-700/80 text-white"
-              : overdueCount > 0
-                ? "bg-rose-500/20 text-rose-600 dark:text-rose-400 font-extrabold"
+            <span className="text-xs sm:text-sm">🔔</span>
+            <span className="truncate">Upcoming</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "upcoming"
+                ? "bg-amber-700/80 text-white"
                 : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-              }`}
-          >
-            {overdueCount}
-          </span>
-        </button>
+                }`}
+            >
+              {upcomingCount}
+            </span>
+          </button>
 
-        {/* Tab 3: Completed */}
-        <button
-          type="button"
-          onClick={() => setActiveTab("completed")}
-          className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "completed"
-            ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
-            : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
-            }`}
-        >
-          <span className="text-xs sm:text-sm">✓</span>
-          <span className="truncate">Completed</span>
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "completed"
-              ? "bg-emerald-700/80 text-white"
-              : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+          {/* Tab 2: Overdue */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("overdue")}
+            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "overdue"
+              ? "bg-rose-600 text-white shadow-sm shadow-rose-600/30"
+              : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
               }`}
           >
-            {completedCount}
-          </span>
-        </button>
+            <span className="text-xs sm:text-sm">⚠️</span>
+            <span className="truncate">Overdue</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "overdue"
+                ? "bg-rose-700/80 text-white"
+                : overdueCount > 0
+                  ? "bg-rose-500/20 text-rose-600 dark:text-rose-400 font-extrabold"
+                  : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                }`}
+            >
+              {overdueCount}
+            </span>
+          </button>
+
+          {/* Tab 3: Completed */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("completed")}
+            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "completed"
+              ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
+              : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
+              }`}
+          >
+            <span className="text-xs sm:text-sm">✓</span>
+            <span className="truncate">Completed</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "completed"
+                ? "bg-emerald-700/80 text-white"
+                : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                }`}
+            >
+              {completedCount}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Sub-header: Sorting info and Select button */}
-      <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
-        <span className="text-[11px] font-medium text-zinc-500">
-          {activeTab === "upcoming"
-            ? "Nearest upcoming first"
-            : activeTab === "overdue"
-              ? "Oldest overdue first"
-              : "Most recently completed"}
-        </span>
+      {(!hideSortLabel || items.length > 0) && (
+        <div
+          className={`flex items-center gap-2 px-1 pt-0.5 ${hideSortLabel ? "justify-end" : "justify-between"
+            }`}
+        >
+          {!hideSortLabel && (
+            <span className="text-[11px] font-medium text-zinc-500">
+              {activeTab === "upcoming"
+                ? "Nearest upcoming first"
+                : activeTab === "overdue"
+                  ? "Oldest overdue first"
+                  : "Most recently completed"}
+            </span>
+          )}
 
-        {items.length > 0 && (
-          <Button
-            type="button"
-            variant={isSelectionMode ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => {
-              setIsSelectionMode(!isSelectionMode);
-              setSelectedIds(new Set());
-            }}
-            className={`h-7 px-2.5 text-xs font-semibold rounded-lg cursor-pointer transition-all ${isSelectionMode
-              ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700"
-              : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-              }`}
-          >
-            <CheckSquare className="h-3.5 w-3.5 mr-1" />
-            <span>{isSelectionMode ? "Cancel" : "Select"}</span>
-          </Button>
-        )}
-      </div>
+          {items.length > 0 && (
+            <Button
+              type="button"
+              variant={isSelectionMode ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => {
+                setIsSelectionMode(!isSelectionMode);
+                setSelectedIds(new Set());
+              }}
+              className={`h-7 px-2.5 text-xs font-semibold rounded-lg cursor-pointer transition-all ${isSelectionMode
+                ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
+            >
+              <CheckSquare className="h-3.5 w-3.5 mr-1" />
+              <span>{isSelectionMode ? "Cancel" : "Select"}</span>
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Multi-Select Action Bar */}
       {isSelectionMode && (

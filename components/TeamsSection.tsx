@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import toast from "react-hot-toast";
 import {
@@ -19,6 +19,7 @@ import {
   Bell,
   ArrowLeft,
   X,
+  MoreVertical,
 } from "lucide-react";
 
 import { api } from "@/convex/_generated/api";
@@ -110,6 +111,34 @@ export function TeamsSection({
   const [activeTeamSubTab, setActiveTeamSubTab] = useState<
     "reminders" | "members" | "invitations" | "settings"
   >("reminders");
+  const [isTeamMenuOpen, setIsTeamMenuOpen] = useState(false);
+  const teamMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isTeamMenuOpen) return;
+
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      if (teamMenuRef.current && !teamMenuRef.current.contains(event.target as Node)) {
+        setIsTeamMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsTeamMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside, { passive: true });
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isTeamMenuOpen]);
 
   // Automatically switch to target team and reminders tab if targeted by notification
   useEffect(() => {
@@ -516,8 +545,12 @@ export function TeamsSection({
             </button>
           </div>
 
-          {/* Prominently Highlighted Team Header Card */}
-          <div className="w-full rounded-xl border border-purple-300/80 dark:border-purple-800/60 bg-gradient-to-r from-purple-100/70 via-indigo-50/50 to-purple-50/70 dark:from-purple-950/40 dark:via-[#161726] dark:to-[#1a1528] px-3 py-2 sm:px-4 sm:py-2.5 shadow-xs">
+          {/* Prominently Highlighted Team Header Card with Vertical Menu */}
+          <div
+            className={`relative w-full rounded-xl border border-purple-300/80 dark:border-purple-800/60 bg-gradient-to-r from-purple-100/70 via-indigo-50/50 to-purple-50/70 dark:from-purple-950/40 dark:via-[#161726] dark:to-[#1a1528] px-3 py-2 sm:px-4 sm:py-2.5 shadow-xs ${
+              isTeamMenuOpen ? "z-30" : "z-10"
+            }`}
+          >
             <div className="flex min-w-0 items-center gap-2">
               {/* Team Information */}
               <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-purple-600 px-2 py-1 text-[9px] sm:text-[10px] font-bold leading-none text-white">
@@ -539,64 +572,118 @@ export function TeamsSection({
                 {userRole === "member" && <User className="h-3 w-3" />}
                 <span>{userRole.toUpperCase()}</span>
               </span>
+
+              {/* Vertical More Popover (Reminders, Members, Invitations, Settings) */}
+              <div className="relative shrink-0" ref={teamMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsTeamMenuOpen((prev) => !prev)}
+                  aria-expanded={isTeamMenuOpen}
+                  aria-label="Team options menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 hover:bg-purple-200/60 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </button>
+
+                {isTeamMenuOpen && (
+                  <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-zinc-200/90 bg-white py-1 shadow-xl dark:border-purple-400/20 dark:bg-[#19152e] z-40">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTeamSubTab("reminders");
+                        setIsTeamMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                        activeTeamSubTab === "reminders"
+                          ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                          : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <Bell className="h-3.5 w-3.5" />
+                      <span>Reminders</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTeamSubTab("members");
+                        setIsTeamMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                        activeTeamSubTab === "members"
+                          ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                          : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Users className="h-3.5 w-3.5" />
+                        <span>Members</span>
+                      </span>
+                      <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-mono text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                        {members.length}
+                      </span>
+                    </button>
+
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTeamSubTab("invitations");
+                          setIsTeamMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                          activeTeamSubTab === "invitations"
+                            ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                            : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Mail className="h-3.5 w-3.5" />
+                          <span>Invitations</span>
+                        </span>
+                        <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-mono text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                          {pendingInvitations.length}
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTeamSubTab("settings");
+                        setIsTeamMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                        activeTeamSubTab === "settings"
+                          ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                          : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <Settings className="h-3.5 w-3.5" />
+                      <span>Settings</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Workspace Horizontal Category Navigation Tabs */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar border-b border-zinc-200/60 dark:border-white/[0.06] pb-2">
-          <button
-            type="button"
-            onClick={() => setActiveTeamSubTab("reminders")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${activeTeamSubTab === "reminders"
-              ? "bg-purple-600 text-white shadow-xs"
-              : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-50 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.08]"
-              }`}
-          >
-            <Bell className="h-3.5 w-3.5" />
-            <span>Reminders</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTeamSubTab("members")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${activeTeamSubTab === "members"
-              ? "bg-purple-600 text-white shadow-xs"
-              : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-50 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.08]"
-              }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            <span>Members ({members.length})</span>
-          </button>
-
-          {canManage && (
+        {/* Clean shortcut back to Team Reminders when viewing Members, Invitations, or Settings */}
+        {activeTeamSubTab !== "reminders" && (
+          <div className="pt-1">
             <button
               type="button"
-              onClick={() => setActiveTeamSubTab("invitations")}
-              className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${activeTeamSubTab === "invitations"
-                ? "bg-purple-600 text-white shadow-xs"
-                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-50 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.08]"
-                }`}
+              onClick={() => setActiveTeamSubTab("reminders")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-purple-600 shadow-2xs hover:bg-purple-50/50 dark:border-white/[0.1] dark:bg-[#161726] dark:text-purple-300 dark:hover:bg-[#1f2034] transition-colors cursor-pointer"
             >
-              <Mail className="h-3.5 w-3.5" />
-              <span>Invitations ({pendingInvitations.length})</span>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Reminders</span>
             </button>
-          )}
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTeamSubTab("settings")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${activeTeamSubTab === "settings"
-              ? "bg-purple-600 text-white shadow-xs"
-              : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-50 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.08]"
-              }`}
-          >
-            <Settings className="h-3.5 w-3.5" />
-            <span>Settings</span>
-          </button>
-        </div>
-
-        {/* Tab 1: Team Reminders Dashboard */}
+        {/* Tab 1: Team Reminders Dashboard (no header/sort label) */}
         {activeTeamSubTab === "reminders" && (
           <div className="space-y-4">
             <TabBasedReminderDashboard
@@ -605,8 +692,8 @@ export function TeamsSection({
               currentTime={currentTime}
               searchQuery={searchQuery}
               onEdit={onEditItem}
-              title={`${team.name} Reminders`}
               hideIfEmpty={false}
+              hideSortLabel={true}
               onClearSearch={onSearchChange ? () => onSearchChange("") : undefined}
               targetReminderId={targetReminderId}
               onTargetHandled={onTargetHandled}
