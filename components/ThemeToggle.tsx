@@ -72,7 +72,7 @@ export function ThemeToggle({
           className={cn(
             "flex h-7 w-7 items-center justify-center rounded-lg transition-all cursor-pointer",
             isDark
-              ? "bg-purple-600 text-white shadow-2xs font-semibold"
+              ? "bg-[#1d7a8f] text-white shadow-2xs font-semibold"
               : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
           )}
           aria-label="Switch to dark mode"

@@ -136,7 +136,7 @@ export default function DashboardPage() {
         const newUrl = window.location.pathname;
         window.history.replaceState({}, "", newUrl);
       }
-    } catch {}
+    } catch { }
 
     // 2. Service Worker push message listener
     const handleSwMessage = (event: MessageEvent) => {
@@ -379,10 +379,10 @@ export default function DashboardPage() {
     api.items.getReminderCounts,
     user?._id
       ? {
-          userId: user._id as Id<"users">,
-          searchQuery: searchQuery || undefined,
-          tag: selectedTag || undefined,
-        }
+        userId: user._id as Id<"users">,
+        searchQuery: searchQuery || undefined,
+        tag: selectedTag || undefined,
+      }
       : "skip"
   );
 
@@ -794,14 +794,14 @@ export default function DashboardPage() {
         <header className="hidden md:block relative z-50 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/80">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1d7a8f] dark:bg-[#1d7a8f]/25 dark:text-[#5fb8cc] dark:border dark:border-[#1d7a8f]/35 text-white shadow-2xs">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
                 </svg>
               </div>
               <div>
                 <span className="text-base font-extrabold tracking-tight">
-                  Voice<span className="text-indigo-600 dark:text-indigo-400">Reminder</span>
+                  Voice<span className="text-[#1d7a8f] dark:text-[#5fb8cc]">Reminder</span>
                 </span>
               </div>
             </div>
@@ -818,7 +818,7 @@ export default function DashboardPage() {
                   className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-100/70 hover:bg-zinc-200/80 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer shadow-2xs"
                   title="Account Settings & Teams"
                 >
-                  <Users className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                  <Users className="h-3.5 w-3.5 text-[#1d7a8f] dark:text-[#5fb8cc]" />
                   <span>Account</span>
                 </button>
               )}
@@ -828,7 +828,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsLogoutDialogOpen(true)}
-                  className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/40 bg-rose-50/70 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 transition-colors cursor-pointer shadow-2xs"
+                  className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-rose-200/60 dark:border-rose-500/20 bg-rose-50/50 hover:bg-rose-100/60 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-700/85 dark:text-rose-300/85 transition-colors cursor-pointer shadow-2xs"
                   title="Sign out of your account"
                 >
                   <LogOut className="h-3.5 w-3.5" />
@@ -841,7 +841,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsProfileImageViewerOpen(true)}
-                  className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 ring-purple-500/80 hover:ring-purple-500 overflow-hidden bg-white dark:bg-[#12131f] shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-[#1d7a8f]/50 hover:ring-[#1d7a8f] overflow-hidden bg-white dark:bg-[#12131f] shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
                   aria-label="View Profile Photo"
                   title="View Profile Photo"
                 >
@@ -853,7 +853,7 @@ export default function DashboardPage() {
                       onError={() => setAvatarError(true)}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-extrabold text-xs select-none">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1d7a8f] text-white font-extrabold text-xs select-none">
                       {userInitial}
                     </div>
                   )}
@@ -972,25 +972,23 @@ export default function DashboardPage() {
                 className="sticky z-20 -mx-1 px-1 py-2 bg-zinc-50/95 dark:bg-zinc-950/95 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-zinc-200/80 dark:border-zinc-800/80"
                 style={{ top: "var(--sticky-header-height, 136px)" }}
               >
-                <div className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-200/60 p-1.5 dark:bg-zinc-800/60 backdrop-blur-xs w-full sm:w-auto sm:min-w-[280px]">
+                <div className="grid grid-cols-2 gap-1 rounded-2xl border border-zinc-200/75 dark:border-white/[0.07] bg-zinc-100/80 p-1 dark:bg-[#141521] backdrop-blur-xs w-full sm:w-auto sm:min-w-[280px]">
                   {/* Active Sub-tab */}
                   <button
                     type="button"
                     onClick={() => setListSubTab("active")}
-                    className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer select-none ${
-                      listSubTab === "active"
-                        ? "bg-purple-600 text-white shadow-sm shadow-purple-600/30"
-                        : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
-                    }`}
+                    className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer select-none ${listSubTab === "active"
+                      ? "bg-[#1d7a8f]/14 text-[#1d7a8f] border-[#1d7a8f]/40 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/35"
+                      : "border-transparent text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
+                      }`}
                   >
                     <span>📋</span>
                     <span>Active</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold font-mono transition-colors ${
-                        listSubTab === "active"
-                          ? "bg-purple-700/80 text-white"
-                          : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                      }`}
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold font-mono transition-colors ${listSubTab === "active"
+                        ? "bg-[#1d7a8f]/20 text-[#1d7a8f] dark:bg-[#1d7a8f]/30 dark:text-[#5fb8cc]"
+                        : "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                        }`}
                     >
                       {counts.activeList}
                     </span>
@@ -1000,20 +998,18 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setListSubTab("completed")}
-                    className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer select-none ${
-                      listSubTab === "completed"
-                        ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
-                        : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
-                    }`}
+                    className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer select-none ${listSubTab === "completed"
+                      ? "bg-emerald-500/14 text-emerald-900 border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/25"
+                      : "border-transparent text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
+                      }`}
                   >
                     <span>✓</span>
                     <span>Completed</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold font-mono transition-colors ${
-                        listSubTab === "completed"
-                          ? "bg-emerald-700/80 text-white"
-                          : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                      }`}
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold font-mono transition-colors ${listSubTab === "completed"
+                        ? "bg-emerald-500/20 text-emerald-900 dark:bg-emerald-400/20 dark:text-emerald-100"
+                        : "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                        }`}
                     >
                       {counts.completedList}
                     </span>
@@ -1080,7 +1076,7 @@ export default function DashboardPage() {
                         size="sm"
                         disabled={selectedItemIds.size === 0 || isBatchDeleting}
                         onClick={() => setIsConfirmBatchDeleteOpen(true)}
-                        className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-600 hover:bg-rose-700 text-white"
+                        className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
                       >
                         <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                         <span>Delete ({selectedItemIds.size})</span>
@@ -1137,7 +1133,7 @@ export default function DashboardPage() {
             {regularLists.length > 0 && activeTab === "list" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-[#1d7a8f]/85 dark:text-[#5fb8cc]/85 flex items-center gap-1.5">
                     <span>
                       {activeTab === "list" && listSubTab === "completed"
                         ? `✓ Completed Lists (${regularLists.length})`
@@ -1159,7 +1155,7 @@ export default function DashboardPage() {
                       }
                     }}
                     className={`h-7 px-2.5 text-xs font-semibold rounded-lg cursor-pointer transition-all ${selectSection === "lists"
-                      ? "bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-300 dark:border-purple-700"
+                      ? "bg-[#1d7a8f]/15 text-[#1d7a8f] dark:bg-[#1d7a8f]/25 dark:text-[#5fb8cc] border-[#1d7a8f]/40 dark:border-[#1d7a8f]/40"
                       : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
                       }`}
                   >
@@ -1169,12 +1165,12 @@ export default function DashboardPage() {
                 </div>
 
                 {selectSection === "lists" && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-200/90 dark:border-purple-900/60 bg-gradient-to-r from-purple-50/80 via-white to-purple-50/80 dark:from-purple-950/40 dark:via-[#161726] dark:to-purple-950/40 p-2.5 shadow-sm animate-in fade-in">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1d7a8f]/35 dark:border-[#1d7a8f]/30 bg-gradient-to-r from-[#1d7a8f]/10 via-white to-[#1d7a8f]/10 dark:from-[#1d7a8f]/20 dark:via-[#161726] dark:to-[#1d7a8f]/20 p-2.5 shadow-sm animate-in fade-in">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleToggleSelectAllSection(regularLists)}
-                        className="text-xs font-semibold text-purple-600 hover:text-purple-800 dark:text-purple-400 dark:hover:text-purple-200 underline cursor-pointer"
+                        className="text-xs font-semibold text-[#1d7a8f] hover:text-[#18687a] dark:text-[#5fb8cc] dark:hover:text-[#7ecce0] underline cursor-pointer"
                       >
                         {regularLists.every((i) => selectedItemIds.has(i._id))
                           ? "Deselect All"
@@ -1189,7 +1185,7 @@ export default function DashboardPage() {
                         size="sm"
                         disabled={selectedItemIds.size === 0 || isBatchDeleting}
                         onClick={() => setIsConfirmBatchDeleteOpen(true)}
-                        className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-600 hover:bg-rose-700 text-white"
+                        className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
                       >
                         <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                         <span>Delete ({selectedItemIds.size})</span>
@@ -1224,7 +1220,7 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => setIsListsExpanded(!isListsExpanded)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 dark:border-white/[0.08] bg-white dark:bg-[#161726] px-4 py-2 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:bg-zinc-50 dark:hover:bg-[#1e1f32] shadow-2xs transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 dark:border-white/[0.08] bg-white dark:bg-[#161726] px-4 py-2 text-xs font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] hover:bg-zinc-50 dark:hover:bg-[#1e1f32] shadow-2xs transition-all cursor-pointer"
                     >
                       {isListsExpanded ? (
                         <>
@@ -1247,7 +1243,7 @@ export default function DashboardPage() {
             {regularNotes.length > 0 && activeTab === "note" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-sky-700/75 dark:text-sky-300/75 flex items-center gap-1.5">
                     <span>📝 Notes ({regularNotes.length})</span>
                   </h2>
 
@@ -1295,7 +1291,7 @@ export default function DashboardPage() {
                         size="sm"
                         disabled={selectedItemIds.size === 0 || isBatchDeleting}
                         onClick={() => setIsConfirmBatchDeleteOpen(true)}
-                        className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-600 hover:bg-rose-700 text-white"
+                        className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
                       >
                         <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                         <span>Delete ({selectedItemIds.size})</span>
@@ -1422,13 +1418,13 @@ export default function DashboardPage() {
 
           <div className="space-y-3.5">
             {/* Profile Section */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-purple-50 via-purple-100/70 to-indigo-100/80 dark:from-purple-950/50 dark:via-purple-900/30 dark:to-indigo-950/40 border border-purple-200/60 dark:border-purple-500/20 p-4 shadow-xs">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1d7a8f]/10 via-[#1d7a8f]/15 to-[#1d7a8f]/8 dark:from-[#1d7a8f]/20 dark:via-[#1d7a8f]/15 dark:to-[#1d7a8f]/10 border border-[#1d7a8f]/25 dark:border-[#1d7a8f]/30 p-4 shadow-xs">
               {/* Decorative soft glow swoosh */}
-              <div className="pointer-events-none absolute -right-6 -top-8 h-32 w-32 rounded-full bg-purple-300/30 dark:bg-purple-500/10 blur-xl" />
+              <div className="pointer-events-none absolute -right-6 -top-8 h-32 w-32 rounded-full bg-[#1d7a8f]/20 dark:bg-[#1d7a8f]/15 blur-xl" />
 
               <div className="relative flex items-center gap-3.5">
                 {/* Circular Avatar */}
-                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-2 ring-purple-500 bg-white dark:bg-[#1a1b2e] shadow-sm overflow-hidden">
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-2 ring-[#1d7a8f] bg-white dark:bg-[#1a1b2e] shadow-sm overflow-hidden">
                   {activeUser?.image && !avatarError ? (
                     <img
                       src={activeUser.image}
@@ -1437,7 +1433,7 @@ export default function DashboardPage() {
                       onError={() => setAvatarError(true)}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-xl font-black text-white select-none">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1d7a8f] text-xl font-black text-white select-none">
                       {userInitial}
                     </div>
                   )}
@@ -1455,7 +1451,7 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => setIsEditProfileOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-purple-300/80 dark:border-purple-500/30 bg-purple-100/90 dark:bg-purple-500/20 px-3 py-1 text-[11px] font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-200/80 dark:hover:bg-purple-500/30 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#1d7a8f]/40 dark:border-[#1d7a8f]/40 bg-[#1d7a8f]/15 dark:bg-[#1d7a8f]/25 px-3 py-1 text-[11px] font-bold text-[#1d7a8f] dark:text-[#5fb8cc] hover:bg-[#1d7a8f]/25 dark:hover:bg-[#1d7a8f]/35 active:scale-95 transition-all cursor-pointer shadow-2xs"
                     >
                       <Pencil className="h-3 w-3" />
                       <span>Edit Profile</span>
@@ -1474,10 +1470,10 @@ export default function DashboardPage() {
                 setActiveTab("teams");
                 setIsMobileMoreOpen(false);
               }}
-              className="w-full flex items-center justify-between rounded-2xl border border-zinc-200/90 dark:border-white/[0.08] bg-white dark:bg-[#161726] px-4 py-3.5 hover:bg-purple-50/50 dark:hover:bg-[#1d1e30] hover:border-purple-200 dark:hover:border-purple-500/30 transition-all cursor-pointer shadow-2xs group"
+              className="w-full flex items-center justify-between rounded-2xl border border-zinc-200/90 dark:border-white/[0.08] bg-white dark:bg-[#161726] px-4 py-3.5 hover:bg-[#1d7a8f]/10 dark:hover:bg-[#1d1e30] hover:border-[#1d7a8f]/30 dark:hover:border-[#1d7a8f]/35 transition-all cursor-pointer shadow-2xs group"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 group-hover:scale-105 transition-transform">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1d7a8f]/15 dark:bg-[#1d7a8f]/20 text-[#1d7a8f] dark:text-[#5fb8cc] group-hover:scale-105 transition-transform">
                   <Users className="h-4 w-4" />
                 </div>
                 <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
@@ -1485,7 +1481,7 @@ export default function DashboardPage() {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950/60 px-2 text-xs font-extrabold text-purple-700 dark:text-purple-300">
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#1d7a8f]/15 dark:bg-[#1d7a8f]/20 px-2 text-xs font-extrabold text-[#1d7a8f] dark:text-[#5fb8cc]">
                   {counts.teams || 0}
                 </span>
                 <ChevronRight className="h-4 w-4 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
@@ -1567,7 +1563,7 @@ export default function DashboardPage() {
             {/* Profile Avatar Upload / Preview */}
             <div className="flex flex-col items-center justify-center gap-3 py-1">
               <div className="relative group">
-                <div className="relative flex h-20 w-20 items-center justify-center rounded-full ring-3 ring-purple-500/80 p-0.5 bg-white dark:bg-[#1a1b2e] shadow-md overflow-hidden">
+                <div className="relative flex h-20 w-20 items-center justify-center rounded-full ring-3 ring-[#1d7a8f]/80 p-0.5 bg-white dark:bg-[#1a1b2e] shadow-md overflow-hidden">
                   {profileImagePreview ? (
                     <img
                       src={profileImagePreview}
@@ -1575,7 +1571,7 @@ export default function DashboardPage() {
                       className="h-full w-full rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-2xl font-black text-white select-none">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1d7a8f] text-2xl font-black text-white select-none">
                       {userInitial}
                     </div>
                   )}
@@ -1585,7 +1581,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white shadow-md hover:bg-purple-700 active:scale-95 transition-all cursor-pointer ring-2 ring-white dark:ring-[#12131f]"
+                  className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#1d7a8f] text-white shadow-md hover:bg-[#18687a] active:scale-95 transition-all cursor-pointer ring-2 ring-white dark:ring-[#12131f]"
                   title="Upload new picture"
                 >
                   <Camera className="h-3.5 w-3.5" />
@@ -1605,7 +1601,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="rounded-full bg-purple-100 hover:bg-purple-200/80 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 px-3 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 transition-colors cursor-pointer"
+                  className="rounded-full bg-[#1d7a8f]/15 hover:bg-[#1d7a8f]/25 dark:bg-[#1d7a8f]/20 dark:hover:bg-[#1d7a8f]/30 px-3 py-1 text-xs font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] transition-colors cursor-pointer"
                 >
                   {profileImagePreview ? "Change Photo" : "Upload Photo"}
                 </button>
@@ -1633,7 +1629,7 @@ export default function DashboardPage() {
                 placeholder="Your name"
                 maxLength={50}
                 required
-                className="rounded-xl border-zinc-300 dark:border-white/10 dark:bg-[#1a1b2e] focus-visible:border-purple-600 focus-visible:ring-purple-600/20"
+                className="rounded-xl border-zinc-300 dark:border-white/10 dark:bg-[#1a1b2e] focus-visible:border-[#1d7a8f] focus-visible:ring-[#1d7a8f]/20"
               />
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Between 2 and 50 characters.
@@ -1677,13 +1673,12 @@ export default function DashboardPage() {
                     !profileImageFile &&
                     profileNameInput.trim() === (activeUser?.name || ""))
                 }
-                className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition-all ${
-                  !isPhotoRemoved &&
+                className={`rounded-xl bg-[#1d7a8f] hover:bg-[#18687a] text-white shadow-xs transition-all ${!isPhotoRemoved &&
                   !profileImageFile &&
                   profileNameInput.trim() === (activeUser?.name || "")
-                    ? "opacity-50 cursor-not-allowed"
-                    : "cursor-pointer"
-                }`}
+                  ? "opacity-50 cursor-not-allowed"
+                  : "cursor-pointer"
+                  }`}
               >
                 {isSavingProfile ? (
                   <>
@@ -1712,7 +1707,7 @@ export default function DashboardPage() {
           </DialogHeader>
 
           <div className="mt-4 flex flex-col items-center justify-center">
-            <div className="relative flex h-75 w-75 sm:h-60 sm:w-60 shrink-0 items-center justify-center rounded-full ring-4 ring-purple-500/80 bg-white dark:bg-[#1a1b2e] shadow-xl overflow-hidden">
+            <div className="relative flex h-75 w-75 sm:h-60 sm:w-60 shrink-0 items-center justify-center rounded-full ring-4 ring-[#1d7a8f]/80 bg-white dark:bg-[#1a1b2e] shadow-xl overflow-hidden">
               {activeUser?.image && !avatarError ? (
                 <img
                   src={activeUser.image}
@@ -1721,7 +1716,7 @@ export default function DashboardPage() {
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-6xl font-black text-white select-none">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1d7a8f] text-6xl font-black text-white select-none">
                   {userInitial}
                 </div>
               )}

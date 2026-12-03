@@ -227,13 +227,13 @@ export function Calendar({
               className={cn(
                 "h-7 w-7 sm:h-8 sm:w-8 mx-auto flex items-center justify-center rounded-lg text-xs font-medium transition-all cursor-pointer",
                 cell.isSelected &&
-                  "bg-purple-600 text-white font-bold hover:bg-purple-700 shadow-sm shadow-purple-600/30",
+                  "bg-[#1d7a8f] text-white font-bold hover:bg-[#18687a] shadow-xs",
                 !cell.isSelected && cell.isCurrentMonth &&
                   "text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06]",
                 !cell.isSelected && !cell.isCurrentMonth &&
                   "text-zinc-300 dark:text-zinc-600 hover:bg-zinc-50 dark:hover:bg-white/[0.03]",
                 cell.isToday && !cell.isSelected &&
-                  "border border-purple-500/40 text-purple-600 dark:text-purple-400 font-bold"
+                  "border border-[#1d7a8f]/45 text-[#1d7a8f] dark:text-[#5fb8cc] font-bold"
               )}
             >
               {cell.date.getDate()}

@@ -791,7 +791,7 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
 
         {/* Recording Active Tray */}
         {isRecording ? (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-2 border-indigo-500/50 bg-white p-3 sm:p-3.5 shadow-lg shadow-indigo-500/10 dark:border-indigo-500/30 dark:bg-zinc-900">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#1d7a8f]/35 bg-white p-3 sm:p-3.5 shadow-sm dark:border-[#1d7a8f]/25 dark:bg-zinc-900">
             <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
               <div className="flex items-center gap-2.5">
                 <span className="relative flex h-3 w-3 sm:h-3.5 sm:w-3.5">
@@ -875,7 +875,7 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
                 size="sm"
                 onClick={handleStopAndProcess}
                 disabled={isProcessing}
-                className="flex-1 sm:flex-none h-9 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                className="flex-1 sm:flex-none h-9 bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white text-xs font-semibold"
               >
                 <span>⏹</span> Done
               </Button>
@@ -911,7 +911,7 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
                 handleTextSubmit,
                 handleTextError
               )}
-              className="flex items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white px-2.5 py-2 shadow-sm transition-all focus-within:border-purple-500/60 focus-within:ring-2 focus-within:ring-purple-500/20 dark:border-purple-400/20 dark:bg-[#19152e] dark:shadow-lg dark:shadow-black/25 dark:focus-within:border-purple-400/60"
+              className="flex items-center gap-2 rounded-2xl border border-zinc-200/80 bg-white px-2.5 py-2 shadow-xs transition-all focus-within:border-[#1d7a8f]/60 focus-within:ring-2 focus-within:ring-[#1d7a8f]/15 dark:border-white/[0.09] dark:bg-[#141720] dark:shadow-sm dark:focus-within:border-[#1d7a8f]/50"
             >
               {/* Left Keyboard Focus Button + Divider */}
               <button
@@ -947,7 +947,7 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
                   {[5, 10, 7, 16, 22, 12, 18, 8, 5].map((h, idx) => (
                     <span
                       key={idx}
-                      className="w-[2.5px] rounded-full bg-purple-500/45 dark:bg-purple-400/45"
+                      className="w-[2.5px] rounded-full bg-[#1d7a8f]/40 dark:bg-[#5fb8cc]/35"
                       style={{ height: `${h}px` }}
                     />
                   ))}
@@ -960,7 +960,7 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
                   type="submit"
                   disabled={isProcessing}
                   size="sm"
-                  className="h-9 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs shadow-xs shrink-0 flex items-center gap-1 transition-all cursor-pointer"
+                  className="h-9 px-3 rounded-xl bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white font-semibold text-xs shrink-0 flex items-center gap-1 transition-all cursor-pointer"
                   title="Save typed text"
                 >
                   {isProcessing ? (
@@ -972,12 +972,12 @@ export function SmartCaptureBar({ onSaveItem, userId }: SmartCaptureBarProps) {
                 </Button>
               )}
 
-              {/* Prominent Circular Mic Record Button */}
+              {/* Dimmed Circular Mic Record Button */}
               <button
                 type="button"
                 onClick={startRecording}
                 disabled={isProcessing}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#9333ea] to-[#7c3aed] text-white ring-2 ring-purple-500/20 dark:ring-white/15 shadow-md shadow-purple-600/25 hover:brightness-110 transition-transform active:scale-95 focus:outline-none cursor-pointer disabled:opacity-50"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white border border-[#1d7a8f]/30 dark:border-[#5fb8cc]/25 shadow-sm transition-transform active:scale-95 focus:outline-none cursor-pointer disabled:opacity-50"
                 title="Record voice note"
                 aria-label="Record voice note"
               >

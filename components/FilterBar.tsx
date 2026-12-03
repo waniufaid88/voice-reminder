@@ -88,10 +88,10 @@ export function FilterBar({
             }}
             type="button"
             onClick={() => onTabChange("all")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "all"
-                ? "bg-purple-700 text-white shadow-sm shadow-purple-700/30 dark:bg-purple-600"
-                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
+                ? "bg-[#1d7a8f]/14 text-[#1d7a8f] border-[#1d7a8f]/40 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/35"
+                : "bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200/75 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
             }`}
           >
             <Home className="h-3.5 w-3.5" />
@@ -105,10 +105,10 @@ export function FilterBar({
             }}
             type="button"
             onClick={() => onTabChange("reminder")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "reminder"
-                ? "bg-amber-600 text-white shadow-sm shadow-amber-600/30"
-                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
+                ? "bg-amber-500/12 text-amber-800 border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/25"
+                : "bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200/75 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
             }`}
           >
             <Bell className="h-3.5 w-3.5" />
@@ -122,10 +122,10 @@ export function FilterBar({
             }}
             type="button"
             onClick={() => onTabChange("list")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "list"
-                ? "bg-purple-600 text-white shadow-sm shadow-purple-600/30"
-                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
+                ? "bg-emerald-500/12 text-emerald-800 border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/25"
+                : "bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200/75 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -139,27 +139,27 @@ export function FilterBar({
             }}
             type="button"
             onClick={() => onTabChange("note")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "note"
-                ? "bg-blue-600 text-white shadow-sm shadow-blue-600/30"
-                : "bg-white text-zinc-600 hover:text-zinc-900 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
+                ? "bg-sky-500/12 text-sky-800 border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/25"
+                : "bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200/75 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.07] dark:hover:bg-[#202135]"
             }`}
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Notes ({counts.note})</span>
           </button>
 
-          {/* Teams Tab - Prominently Highlighted */}
+          {/* Teams Tab */}
           <button
             ref={(el) => {
               tabRefs.current.teams = el;
             }}
             type="button"
             onClick={() => onTabChange("teams")}
-            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "teams"
-                ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30 ring-2 ring-purple-400/40"
-                : "bg-white text-purple-700 hover:text-purple-900 border-2 border-purple-200/90 hover:bg-purple-50/60 dark:bg-[#161726] dark:text-purple-300 dark:border-purple-800/50 dark:hover:bg-purple-950/40"
+                ? "bg-[#1d7a8f]/14 text-[#1d7a8f] border-[#1d7a8f]/40 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/35"
+                : "bg-white text-[#1d7a8f] hover:text-[#165f70] border-[#1d7a8f]/35 hover:bg-[#1d7a8f]/5 dark:bg-[#161726] dark:text-[#5fb8cc] dark:border-[#1d7a8f]/25 dark:hover:bg-[#1d7a8f]/15"
             }`}
           >
             <Users className="h-3.5 w-3.5" />
@@ -175,7 +175,7 @@ export function FilterBar({
             placeholder={placeholder}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-purple-600 focus:outline-none dark:border-white/[0.08] dark:bg-[#161726] dark:text-zinc-100 dark:placeholder-zinc-500 shadow-2xs"
+            className="w-full rounded-xl border border-zinc-200/80 bg-white py-2 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1d7a8f]/60 focus:outline-none dark:border-white/[0.08] dark:bg-[#161726] dark:text-zinc-100 dark:placeholder-zinc-500 shadow-2xs"
           />
           <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-400" />
           {searchQuery && (
@@ -200,7 +200,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={() => onTagSelect(null)}
-            className="inline-flex items-center gap-1 rounded-lg bg-purple-100 dark:bg-purple-950/80 border border-purple-300 dark:border-purple-800 px-2 py-0.5 text-xs font-semibold text-purple-700 dark:text-purple-300 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#1d7a8f]/12 border border-[#1d7a8f]/35 px-2 py-0.5 text-xs font-semibold text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:border-[#1d7a8f]/30 dark:text-[#5fb8cc] cursor-pointer"
           >
             <span>#{selectedTag}</span>
             <X className="h-3 w-3" />
@@ -214,10 +214,10 @@ export function FilterBar({
               key={tag}
               type="button"
               onClick={() => onTagSelect(isSelected ? null : tag)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-purple-600 text-white shadow-xs"
-                  : "bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.06] dark:hover:bg-[#202135]"
+                  ? "bg-[#1d7a8f]/16 text-[#1d7a8f] border-[#1d7a8f]/45 dark:bg-[#1d7a8f]/25 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/35"
+                  : "bg-white text-zinc-600 border-zinc-200/75 hover:bg-zinc-100 dark:bg-[#161726] dark:text-zinc-300 dark:border-white/[0.06] dark:hover:bg-[#202135]"
               }`}
             >
               #{tag}

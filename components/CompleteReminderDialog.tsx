@@ -93,7 +93,7 @@ export function CompleteReminderDialog({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-9 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 cursor-pointer flex items-center gap-1.5"
+            className="h-9 px-4 rounded-xl text-xs font-semibold bg-emerald-700/80 hover:bg-emerald-700 dark:bg-emerald-600/50 dark:hover:bg-emerald-600/70 text-white cursor-pointer flex items-center gap-1.5"
           >
             {isSubmitting ? (
               <>

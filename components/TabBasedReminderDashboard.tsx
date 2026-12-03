@@ -338,22 +338,22 @@ export function TabBasedReminderDashboard({
         className="sticky z-20 -mx-1 px-1 py-2 bg-zinc-50/95 dark:bg-zinc-950/95 backdrop-blur-md"
         style={{ top: "var(--sticky-header-height, 136px)" }}
       >
-        <div className="grid grid-cols-3 gap-1 sm:gap-2 rounded-2xl border border-zinc-200/80 dark:border-white/[0.07] bg-zinc-100/90 dark:bg-[#151624] p-1 sm:p-1.5">
+        <div className="grid grid-cols-3 gap-1 sm:gap-2 rounded-2xl border border-zinc-200/75 dark:border-white/[0.07] bg-zinc-100/80 dark:bg-[#141521] p-1 sm:p-1.5">
           {/* Tab 1: Upcoming (Default) */}
           <button
             type="button"
             onClick={() => setActiveTab("upcoming")}
-            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "upcoming"
-              ? "bg-amber-600 text-white shadow-sm shadow-amber-600/30"
-              : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
+            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "upcoming"
+              ? "bg-amber-500/14 text-amber-900 border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/25"
+              : "border-transparent text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
               }`}
           >
             <span className="text-xs sm:text-sm">🔔</span>
             <span className="truncate">Upcoming</span>
             <span
               className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "upcoming"
-                ? "bg-amber-700/80 text-white"
-                : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                ? "bg-amber-500/20 text-amber-900 dark:bg-amber-400/20 dark:text-amber-100"
+                : "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                 }`}
             >
               {upcomingCount}
@@ -364,19 +364,19 @@ export function TabBasedReminderDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("overdue")}
-            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "overdue"
-              ? "bg-rose-600 text-white shadow-sm shadow-rose-600/30"
-              : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
+            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "overdue"
+              ? "bg-rose-500/14 text-rose-900 border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/25"
+              : "border-transparent text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
               }`}
           >
             <span className="text-xs sm:text-sm">⚠️</span>
             <span className="truncate">Overdue</span>
             <span
               className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "overdue"
-                ? "bg-rose-700/80 text-white"
+                ? "bg-rose-500/20 text-rose-900 dark:bg-rose-400/20 dark:text-rose-100"
                 : overdueCount > 0
-                  ? "bg-rose-500/20 text-rose-600 dark:text-rose-400 font-extrabold"
-                  : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                  ? "bg-rose-500/12 text-rose-700/90 dark:text-rose-300/85 font-bold"
+                  : "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                 }`}
             >
               {overdueCount}
@@ -387,17 +387,17 @@ export function TabBasedReminderDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("completed")}
-            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "completed"
-              ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
-              : "text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
+            className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border px-1.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer select-none ${activeTab === "completed"
+              ? "bg-emerald-500/14 text-emerald-900 border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/25"
+              : "border-transparent text-zinc-600 hover:text-zinc-900 hover:bg-white/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.04]"
               }`}
           >
             <span className="text-xs sm:text-sm">✓</span>
             <span className="truncate">Completed</span>
             <span
               className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold font-mono transition-colors ${activeTab === "completed"
-                ? "bg-emerald-700/80 text-white"
-                : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                ? "bg-emerald-500/20 text-emerald-900 dark:bg-emerald-400/20 dark:text-emerald-100"
+                : "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                 }`}
             >
               {completedCount}
@@ -463,7 +463,7 @@ export function TabBasedReminderDashboard({
               size="sm"
               disabled={selectedIds.size === 0 || isBatchDeleting}
               onClick={() => setIsConfirmBatchDeleteOpen(true)}
-              className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-600 hover:bg-rose-700 text-white"
+              className="h-8 px-3 text-xs font-semibold rounded-lg shadow-xs cursor-pointer bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
             >
               <Trash2 className="h-3.5 w-3.5 mr-1.5" />
               <span>Delete ({selectedIds.size})</span>

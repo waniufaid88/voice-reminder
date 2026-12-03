@@ -264,7 +264,7 @@ export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
 
           {/* Category Tabs: Locked to Reminder if assigned to a team */}
           {selectedTeamId !== "personal" ? (
-            <div className="flex items-center gap-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/40 px-3 py-2 text-xs font-semibold text-purple-900 dark:text-purple-200">
+            <div className="flex items-center gap-2 rounded-xl bg-[#1d7a8f]/10 dark:bg-[#1d7a8f]/18 border border-[#1d7a8f]/30 dark:border-[#1d7a8f]/25 px-3 py-2 text-xs font-semibold text-[#1d7a8f] dark:text-[#5fb8cc]">
               <span>⏰</span>
               <span>Category: Reminder (Teams only support reminders)</span>
             </div>
@@ -277,7 +277,7 @@ export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
                 <Button
                   type="button"
                   variant={currentType === "note" ? "default" : "secondary"}
-                  className={`flex-1 ${currentType === "note" ? "bg-indigo-600 text-white" : ""}`}
+                  className={`flex-1 ${currentType === "note" ? "bg-sky-700/80 hover:bg-sky-700 dark:bg-sky-500/25 dark:text-sky-200 dark:border dark:border-sky-400/30 text-white" : ""}`}
                   onClick={() => {
                     setValue("type", "note", { shouldValidate: true, shouldDirty: true });
                     setSelectedTeamId("personal");
@@ -288,7 +288,7 @@ export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
                 <Button
                   type="button"
                   variant={currentType === "reminder" ? "default" : "secondary"}
-                  className={`flex-1 ${currentType === "reminder" ? "bg-amber-500 text-white hover:bg-amber-600" : ""}`}
+                  className={`flex-1 ${currentType === "reminder" ? "bg-amber-700/80 hover:bg-amber-700 dark:bg-amber-500/25 dark:text-amber-200 dark:border dark:border-amber-400/30 text-white" : ""}`}
                   onClick={() => {
                     setValue("type", "reminder", { shouldValidate: true, shouldDirty: true });
                     if (!getValues("dueDateString")) {
@@ -317,7 +317,7 @@ export function EditItemDialog({ item, userId, onClose }: EditItemDialogProps) {
                 <Button
                   type="button"
                   variant={currentType === "list" ? "default" : "secondary"}
-                  className={`flex-1 ${currentType === "list" ? "bg-emerald-600 text-white hover:bg-emerald-700" : ""}`}
+                  className={`flex-1 ${currentType === "list" ? "bg-emerald-700/80 hover:bg-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-200 dark:border dark:border-emerald-400/30 text-white" : ""}`}
                   onClick={() => {
                     setValue("type", "list", { shouldValidate: true, shouldDirty: true });
                     setSelectedTeamId("personal");

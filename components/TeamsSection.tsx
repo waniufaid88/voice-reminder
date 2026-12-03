@@ -537,7 +537,7 @@ export function TeamsSection({
             <button
               type="button"
               onClick={() => setSelectedTeamId(null)}
-              className="group inline-flex items-center gap-2 rounded-xl border border-zinc-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161726] px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-300 dark:hover:border-purple-800/60 hover:bg-purple-50/40 dark:hover:bg-[#1f2034] shadow-2xs active:scale-95 transition-all cursor-pointer select-none"
+              className="group inline-flex items-center gap-2 rounded-xl border border-zinc-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161726] px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-[#1d7a8f] dark:hover:text-[#5fb8cc] hover:border-[#1d7a8f]/40 dark:hover:border-[#1d7a8f]/40 hover:bg-[#1d7a8f]/10 dark:hover:bg-[#1f2034] shadow-2xs active:scale-95 transition-all cursor-pointer select-none"
               title="Return to Teams list"
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
@@ -547,24 +547,24 @@ export function TeamsSection({
 
           {/* Prominently Highlighted Team Header Card with Vertical Menu */}
           <div
-            className={`relative w-full rounded-xl border border-purple-300/80 dark:border-purple-800/60 bg-gradient-to-r from-purple-100/70 via-indigo-50/50 to-purple-50/70 dark:from-purple-950/40 dark:via-[#161726] dark:to-[#1a1528] px-3 py-2 sm:px-4 sm:py-2.5 shadow-xs ${
+            className={`relative w-full rounded-xl border border-[#1d7a8f]/35 dark:border-[#1d7a8f]/30 bg-[#1d7a8f]/8 dark:bg-[#131e24] px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xs ${
               isTeamMenuOpen ? "z-30" : "z-10"
             }`}
           >
             <div className="flex min-w-0 items-center gap-2">
               {/* Team Information */}
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-purple-600 px-2 py-1 text-[9px] sm:text-[10px] font-bold leading-none text-white">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#1d7a8f]/15 border border-[#1d7a8f]/35 px-2 py-1 text-[9px] sm:text-[10px] font-bold leading-none text-[#1d7a8f] dark:text-[#5fb8cc]">
                 👥 TEAM
               </span>
-              <h1 className="min-w-0 flex-1 truncate text-sm sm:text-lg font-bold leading-tight tracking-tight text-zinc-900 dark:text-white">
+              <h1 className="min-w-0 flex-1 truncate text-sm sm:text-lg font-bold leading-tight tracking-tight text-zinc-900 dark:text-zinc-100">
                 {team.name}
               </h1>
               <span
                 className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 sm:px-2 py-1 text-[9px] sm:text-[10px] font-semibold leading-none ${userRole === "owner"
-                  ? "bg-amber-100 text-amber-800 border-amber-300/60 dark:bg-amber-950/60 dark:text-amber-300"
+                  ? "bg-amber-500/12 text-amber-800 border-amber-400/30 dark:bg-amber-500/12 dark:text-amber-200/90 dark:border-amber-400/20"
                   : userRole === "admin"
-                    ? "bg-purple-100 text-purple-800 border-purple-300/60 dark:bg-purple-950/60 dark:text-purple-300"
-                    : "bg-zinc-100 text-zinc-800 border-zinc-300/60 dark:bg-zinc-800 dark:text-zinc-300"
+                    ? "bg-[#1d7a8f]/15 text-[#1d7a8f] border-[#1d7a8f]/35 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/30"
+                    : "bg-zinc-100 text-zinc-700 border-zinc-300/50 dark:bg-zinc-800/80 dark:text-zinc-300 dark:border-white/10"
                   }`}
               >
                 {userRole === "owner" && <Crown className="h-3 w-3" />}
@@ -580,13 +580,13 @@ export function TeamsSection({
                   onClick={() => setIsTeamMenuOpen((prev) => !prev)}
                   aria-expanded={isTeamMenuOpen}
                   aria-label="Team options menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 hover:bg-purple-200/60 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white transition-colors cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 hover:bg-[#1d7a8f]/15 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <MoreVertical className="h-4 w-4" />
                 </button>
 
                 {isTeamMenuOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-zinc-200/90 bg-white py-1 shadow-xl dark:border-purple-400/20 dark:bg-[#19152e] z-40">
+                  <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-zinc-200/90 bg-white py-1 shadow-xl dark:border-[#1d7a8f]/25 dark:bg-[#121d23] z-40">
                     <button
                       type="button"
                       onClick={() => {
@@ -595,7 +595,7 @@ export function TeamsSection({
                       }}
                       className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                         activeTeamSubTab === "reminders"
-                          ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                          ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
                       }`}
                     >
@@ -611,7 +611,7 @@ export function TeamsSection({
                       }}
                       className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                         activeTeamSubTab === "members"
-                          ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                          ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
                       }`}
                     >
@@ -633,7 +633,7 @@ export function TeamsSection({
                         }}
                         className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                           activeTeamSubTab === "invitations"
-                            ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                            ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                             : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
                         }`}
                       >
@@ -655,7 +655,7 @@ export function TeamsSection({
                       }}
                       className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                         activeTeamSubTab === "settings"
-                          ? "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200"
+                          ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
                       }`}
                     >
@@ -675,7 +675,7 @@ export function TeamsSection({
             <button
               type="button"
               onClick={() => setActiveTeamSubTab("reminders")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-purple-600 shadow-2xs hover:bg-purple-50/50 dark:border-white/[0.1] dark:bg-[#161726] dark:text-purple-300 dark:hover:bg-[#1f2034] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-[#1d7a8f] shadow-2xs hover:bg-[#1d7a8f]/10 dark:border-white/[0.1] dark:bg-[#161726] dark:text-[#5fb8cc] dark:hover:bg-[#1f2034] transition-colors cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Reminders</span>
@@ -743,7 +743,7 @@ export function TeamsSection({
                     <button
                       type="button"
                       onClick={() => onSearchChange("")}
-                      className="mt-2 text-xs font-semibold text-purple-600 hover:text-purple-500 dark:text-purple-400 cursor-pointer"
+                      className="mt-2 text-xs font-semibold text-[#1d7a8f] hover:text-[#18687a] dark:text-[#5fb8cc] cursor-pointer"
                     >
                       Clear Search
                     </button>
@@ -760,7 +760,7 @@ export function TeamsSection({
                       >
                         {/* Left: Avatar + Name + Email in one horizontal block */}
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white font-bold text-xs shadow-xs">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1d7a8f] text-white font-bold text-xs shadow-xs">
                             {m.name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -769,7 +769,7 @@ export function TeamsSection({
                                 {m.name}
                               </span>
                               {isCurrentUser && (
-                                <span className="text-[10px] shrink-0 font-semibold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 px-1.5 py-0.2 rounded">
+                                <span className="text-[10px] shrink-0 font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] bg-[#1d7a8f]/10 dark:bg-[#1d7a8f]/20 px-1.5 py-0.2 rounded">
                                   (You)
                                 </span>
                               )}
@@ -789,7 +789,7 @@ export function TeamsSection({
                               onChange={(e) =>
                                 handleRoleChange(m.userId, e.target.value as "admin" | "member")
                               }
-                              className="rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1e1f32] px-2 py-1 text-[11px] sm:text-xs font-semibold text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-purple-600 cursor-pointer"
+                              className="rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1e1f32] px-2 py-1 text-[11px] sm:text-xs font-semibold text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-[#1d7a8f] cursor-pointer"
                             >
                               <option value="admin">Admin</option>
                               <option value="member">Member</option>
@@ -799,7 +799,7 @@ export function TeamsSection({
                               className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-semibold ${m.role === "owner"
                                 ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
                                 : m.role === "admin"
-                                  ? "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300"
+                                  ? "bg-[#1d7a8f]/15 text-[#1d7a8f] dark:bg-[#1d7a8f]/25 dark:text-[#5fb8cc]"
                                   : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300"
                                 }`}
                             >
@@ -1006,7 +1006,7 @@ export function TeamsSection({
                         (editTeamName.trim() === team.name &&
                           editTeamDescription.trim() === (team.description || ""))
                       }
-                      className={`bg-purple-600 hover:bg-purple-700 text-white text-xs rounded-xl transition-all ${editTeamName.trim() === team.name &&
+                      className={`bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white text-xs rounded-xl transition-all ${editTeamName.trim() === team.name &&
                         editTeamDescription.trim() === (team.description || "")
                         ? "opacity-50 cursor-not-allowed"
                         : "cursor-pointer"
@@ -1094,8 +1094,8 @@ export function TeamsSection({
             </DialogHeader>
 
             <div className="space-y-4 py-2">
-              <div className="rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/40 p-3.5 space-y-2">
-                <p className="text-xs font-semibold text-purple-900 dark:text-purple-300">
+              <div className="rounded-xl bg-[#1d7a8f]/8 dark:bg-[#1d7a8f]/15 border border-[#1d7a8f]/30 dark:border-[#1d7a8f]/30 p-3.5 space-y-2">
+                <p className="text-xs font-semibold text-[#1d7a8f] dark:text-[#5fb8cc]">
                   Team Invitation Link:
                 </p>
                 <div className="flex items-center gap-2">
@@ -1108,7 +1108,7 @@ export function TeamsSection({
                     size="sm"
                     disabled={isLoadingInviteLink || !generatedInviteLink}
                     onClick={() => generatedInviteLink && copyToClipboard(generatedInviteLink)}
-                    className="bg-purple-600 hover:bg-purple-700 text-white shrink-0 cursor-pointer text-xs"
+                    className="bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white shrink-0 cursor-pointer text-xs"
                   >
                     {hasCopiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     <span>{hasCopiedLink ? "Copied" : "Copy"}</span>
@@ -1196,7 +1196,7 @@ export function TeamsSection({
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleRemoveMemberConfirm}
-                className="bg-rose-600 hover:bg-rose-700 text-white"
+                className="bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
               >
                 Yes, Remove
               </AlertDialogAction>
@@ -1217,7 +1217,7 @@ export function TeamsSection({
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleLeaveTeamConfirm}
-                className="bg-rose-600 hover:bg-rose-700 text-white"
+                className="bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
               >
                 Leave Team
               </AlertDialogAction>
@@ -1238,7 +1238,7 @@ export function TeamsSection({
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDeleteTeamConfirm}
-                className="bg-rose-600 hover:bg-rose-700 text-white"
+                className="bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white"
               >
                 Delete Forever
               </AlertDialogAction>
@@ -1254,9 +1254,9 @@ export function TeamsSection({
     <div className="space-y-6">
       {/* Pending Invitations Alert Banner for Current User */}
       {pendingUserInvites && pendingUserInvites.length > 0 && (
-        <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 to-purple-50/80 dark:from-[#17182c] dark:to-[#1a172c] p-4 sm:p-5 space-y-3">
+        <div className="rounded-2xl border border-[#1d7a8f]/30 dark:border-[#1d7a8f]/30 bg-gradient-to-r from-[#1d7a8f]/10 to-[#1d7a8f]/5 dark:from-[#131e24] dark:to-[#11191e] p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white text-xs">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1d7a8f] text-white text-xs">
               ✉️
             </span>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
@@ -1268,14 +1268,14 @@ export function TeamsSection({
             {pendingUserInvites.map((inv) => (
               <div
                 key={inv._id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 dark:bg-[#121320] border border-indigo-100 dark:border-white/[0.06] rounded-xl p-3 shadow-2xs"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 dark:bg-[#121320] border border-[#1d7a8f]/20 dark:border-white/[0.06] rounded-xl p-3 shadow-2xs"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">
                     {inv.teamName}
                   </p>
                   <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                    Invited by <span className="font-semibold text-zinc-700 dark:text-zinc-200">{inv.inviterName}</span> as <span className="font-semibold text-purple-600 dark:text-purple-400">{inv.role}</span>
+                    Invited by <span className="font-semibold text-zinc-700 dark:text-zinc-200">{inv.inviterName}</span> as <span className="font-semibold text-[#1d7a8f] dark:text-[#5fb8cc]">{inv.role}</span>
                   </p>
                 </div>
 
@@ -1283,7 +1283,7 @@ export function TeamsSection({
                   <Button
                     size="sm"
                     onClick={() => handleAcceptInvite(inv.token)}
-                    className="h-8 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded-lg cursor-pointer"
+                    className="h-8 text-xs bg-[#1d7a8f] hover:bg-[#18687a] text-white rounded-lg cursor-pointer"
                   >
                     Accept
                   </Button>
@@ -1306,7 +1306,7 @@ export function TeamsSection({
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
-            <Users className="h-5 w-5 text-purple-600 dark:text-purple-400 shrink-0" />
+            <Users className="h-5 w-5 text-[#1d7a8f] dark:text-[#5fb8cc] shrink-0" />
             <span className="truncate">My Teams</span>
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
@@ -1316,7 +1316,7 @@ export function TeamsSection({
 
         <Button
           onClick={() => setIsCreateTeamOpen(true)}
-          className="shrink-0 gap-1.5 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded-xl h-9 cursor-pointer font-semibold shadow-xs"
+          className="shrink-0 gap-1.5 text-xs bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white rounded-xl h-9 cursor-pointer font-semibold"
         >
           <Plus className="h-4 w-4" />
           <span>Create Team</span>
@@ -1335,7 +1335,7 @@ export function TeamsSection({
         </div>
       ) : myTeams.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 dark:border-white/[0.1] py-16 text-center p-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400 text-2xl mb-3">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1d7a8f]/15 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] text-2xl mb-3">
             👥
           </div>
           <h3 className="text-base font-bold text-zinc-900 dark:text-white">
@@ -1346,7 +1346,7 @@ export function TeamsSection({
           </p>
           <Button
             onClick={() => setIsCreateTeamOpen(true)}
-            className="mt-4 gap-1.5 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded-xl cursor-pointer"
+            className="mt-4 gap-1.5 text-xs bg-[#1d7a8f] hover:bg-[#18687a] text-white rounded-xl cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Create Your First Team</span>
@@ -1354,7 +1354,7 @@ export function TeamsSection({
         </div>
       ) : filteredTeams && filteredTeams.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 dark:border-white/[0.1] py-16 text-center p-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400 text-2xl mb-3">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1d7a8f]/15 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] text-2xl mb-3">
             🔍
           </div>
           <h3 className="text-base font-bold text-zinc-900 dark:text-white">
@@ -1381,20 +1381,20 @@ export function TeamsSection({
               <div
                 key={t._id}
                 onClick={() => setSelectedTeamId(t._id)}
-                className="group relative flex flex-col justify-between rounded-2xl border-2 border-purple-200/90 dark:border-purple-900/40 bg-gradient-to-b from-purple-50/20 via-white to-white dark:from-purple-950/20 dark:via-[#151624] dark:to-[#151624] p-5 shadow-xs hover:shadow-md hover:border-purple-400 dark:hover:border-purple-700 transition-all cursor-pointer ring-1 ring-purple-500/10"
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#1d7a8f]/35 dark:border-white/[0.09] bg-white dark:bg-[#151622] p-5 shadow-2xs hover:shadow-md hover:border-[#1d7a8f]/55 dark:hover:border-[#1d7a8f]/35 transition-all cursor-pointer"
               >
                 <div>
                   {/* Header: Role Badge */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-bold text-xs shadow-sm shadow-purple-600/30">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1d7a8f]/15 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] font-bold text-xs">
                       {t.name.charAt(0).toUpperCase()}
                     </div>
 
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold ${t.userRole === "owner"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                        ? "bg-amber-500/12 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200/90"
                         : t.userRole === "admin"
-                          ? "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300"
+                          ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                         }`}
                     >
@@ -1405,7 +1405,7 @@ export function TeamsSection({
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-bold text-base text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                  <h3 className="mt-3 font-bold text-base text-zinc-900 dark:text-white group-hover:text-[#1d7a8f] dark:group-hover:text-[#5fb8cc] transition-colors">
                     {t.name}
                   </h3>
 
@@ -1423,7 +1423,7 @@ export function TeamsSection({
                     <span>{t.memberCount} member{t.memberCount === 1 ? "" : "s"}</span>
                   </span>
 
-                  <span className="flex items-center gap-1 font-semibold text-purple-600 dark:text-purple-400">
+                  <span className="flex items-center gap-1 font-semibold text-[#1d7a8f] dark:text-[#5fb8cc]">
                     <Bell className="h-3.5 w-3.5" />
                     <span>{t.reminderCount} active</span>
                   </span>
@@ -1521,7 +1521,7 @@ export function TeamsSection({
               <Button
                 type="submit"
                 disabled={isCreatingTeam}
-                className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer text-xs font-semibold"
+                className="bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white cursor-pointer text-xs font-semibold"
               >
                 {isCreatingTeam ? "Creating..." : "Create Team"}
               </Button>

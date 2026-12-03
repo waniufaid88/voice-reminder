@@ -174,7 +174,7 @@ export function DateTimePicker12h({
         {/* 1. SEPARATE DATE PICKER (SHADCN POPOVER + CALENDAR) */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-            <CalendarIcon className="h-3 w-3 text-purple-600 dark:text-purple-400" />
+            <CalendarIcon className="h-3 w-3 text-[#1d7a8f] dark:text-[#5fb8cc]" />
             <span>Date</span>
           </label>
 
@@ -183,10 +183,10 @@ export function DateTimePicker12h({
               <button
                 type="button"
                 disabled={disabled}
-                className="flex h-10 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-2 sm:px-3 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#1a1b2e] dark:text-zinc-100 dark:hover:border-white/20 cursor-pointer min-w-0"
+                className="flex h-10 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-2 sm:px-3 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-[#1d7a8f]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#1a1b2e] dark:text-zinc-100 dark:hover:border-white/20 cursor-pointer min-w-0"
               >
                 <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-300 shrink-0">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] shrink-0">
                     <CalendarIcon className="h-3.5 w-3.5" />
                   </span>
                   <span className="truncate font-semibold text-left">{formattedDateLabel}</span>
@@ -195,27 +195,27 @@ export function DateTimePicker12h({
               </button>
             </PopoverTrigger>
 
-            <PopoverContent className="w-[300px] max-w-[calc(100vw-32px)] p-3 space-y-2.5 z-[60]" align="start">
+            <PopoverContent className="w-[300px] max-w-[calc(100vw-32px)] p-3 space-y-2.5 z-[120]" align="start">
               {/* Quick Date Presets */}
               <div className="flex items-center gap-1 pb-1 border-b border-zinc-100 dark:border-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => applyDatePreset("today")}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:text-purple-600 hover:bg-purple-50 dark:text-zinc-400 dark:hover:text-purple-300 dark:hover:bg-purple-950/30 transition-colors cursor-pointer"
+                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:text-[#1d7a8f] hover:bg-[#1d7a8f]/10 dark:text-zinc-400 dark:hover:text-[#5fb8cc] dark:hover:bg-[#1d7a8f]/15 transition-colors cursor-pointer"
                 >
                   Today
                 </button>
                 <button
                   type="button"
                   onClick={() => applyDatePreset("tomorrow")}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:text-purple-600 hover:bg-purple-50 dark:text-zinc-400 dark:hover:text-purple-300 dark:hover:bg-purple-950/30 transition-colors cursor-pointer"
+                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:text-[#1d7a8f] hover:bg-[#1d7a8f]/10 dark:text-zinc-400 dark:hover:text-[#5fb8cc] dark:hover:bg-[#1d7a8f]/15 transition-colors cursor-pointer"
                 >
                   Tomorrow
                 </button>
                 <button
                   type="button"
                   onClick={() => applyDatePreset("next_week")}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:text-purple-600 hover:bg-purple-50 dark:text-zinc-400 dark:hover:text-purple-300 dark:hover:bg-purple-950/30 transition-colors cursor-pointer"
+                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:text-[#1d7a8f] hover:bg-[#1d7a8f]/10 dark:text-zinc-400 dark:hover:text-[#5fb8cc] dark:hover:bg-[#1d7a8f]/15 transition-colors cursor-pointer"
                 >
                   Next Week
                 </button>
@@ -244,7 +244,7 @@ export function DateTimePicker12h({
               <button
                 type="button"
                 disabled={disabled}
-                className="flex h-10 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-2 sm:px-3 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#1a1b2e] dark:text-zinc-100 dark:hover:border-white/20 cursor-pointer min-w-0"
+                className="flex h-10 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-2 sm:px-3 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-[#1d7a8f]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#1a1b2e] dark:text-zinc-100 dark:hover:border-white/20 cursor-pointer min-w-0"
               >
                 <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
                   <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300 shrink-0">
@@ -256,7 +256,7 @@ export function DateTimePicker12h({
               </button>
             </PopoverTrigger>
 
-            <PopoverContent className="w-[230px] p-3 space-y-2.5 z-[60]" align="end">
+            <PopoverContent className="w-[230px] p-3 space-y-2.5 z-[120]" align="end">
               {/* 12-Hour Custom Time Selectors */}
               <div className="space-y-1.5">
                 <span className="text-[10px] uppercase font-bold text-zinc-400 dark:text-zinc-500">
@@ -304,7 +304,7 @@ export function DateTimePicker12h({
                       disabled={disabled}
                       onClick={() => setPeriod("AM")}
                       className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${period === "AM"
-                          ? "bg-white text-purple-600 shadow-xs dark:bg-zinc-900 dark:text-purple-400"
+                          ? "bg-white text-[#1d7a8f] shadow-xs dark:bg-zinc-900 dark:text-[#5fb8cc]"
                           : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
                         }`}
                     >
@@ -315,7 +315,7 @@ export function DateTimePicker12h({
                       disabled={disabled}
                       onClick={() => setPeriod("PM")}
                       className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${period === "PM"
-                          ? "bg-purple-600 text-white shadow-xs"
+                          ? "bg-[#1d7a8f] text-white shadow-xs"
                           : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
                         }`}
                     >
@@ -330,7 +330,7 @@ export function DateTimePicker12h({
                 <button
                   type="button"
                   onClick={() => setTimeOpen(false)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#1d7a8f] hover:bg-[#18687a] text-white px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Check className="h-3 w-3" />
                   <span>Done</span>
@@ -343,7 +343,7 @@ export function DateTimePicker12h({
 
       {/* Live Formatted Confirmation Badge */}
       {formattedPreview && (
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-600 dark:text-purple-400 pt-0.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] pt-0.5">
           <span>🔔</span>
           <span>Scheduled for: {formattedPreview}</span>
         </div>

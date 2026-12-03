@@ -501,21 +501,21 @@ export function ItemCard({
     <div
       id={`item-${item._id}`}
       className={`group relative flex flex-col justify-between rounded-2xl border transition-all duration-300 p-4 sm:p-5 shadow-xs hover:shadow-md ${isSelected
-        ? "ring-2 ring-indigo-500 bg-indigo-50/25 dark:bg-indigo-950/20 border-indigo-500 dark:border-indigo-500 shadow-md "
+        ? "ring-2 ring-indigo-400/50 bg-indigo-50/20 dark:bg-indigo-950/15 border-indigo-400/50 dark:border-indigo-500/35 shadow-sm "
         : ""
         }${isHighlighted
-          ? "ring-4 ring-purple-500 shadow-xl shadow-purple-500/40 scale-[1.01] animate-pulse z-20"
+          ? "ring-2 ring-[#1d7a8f]/60 shadow-lg shadow-[#1d7a8f]/20 scale-[1.01] animate-pulse z-20"
           : ""
-        } ${item.teamId ? "ring-1 ring-purple-500/25 dark:ring-purple-500/35 " : ""
+        } ${item.teamId ? "ring-1 ring-[#1d7a8f]/25 dark:ring-[#1d7a8f]/25 " : ""
         }${item.isPinned
-          ? "border-purple-400/80 bg-purple-50/20 dark:border-purple-500/50 dark:bg-[#18192a]"
+          ? "border-[#1d7a8f]/45 bg-[#1d7a8f]/5 dark:border-[#1d7a8f]/30 dark:bg-[#141a1e]"
           : isCompletedReminder
-            ? "border-emerald-600 dark:border-emerald-600 bg-white dark:bg-[#161726]"
+            ? "border-emerald-300/60 dark:border-emerald-500/25 bg-white dark:bg-[#151724]"
             : isOverdue
-              ? "border-rose-600 dark:border-rose-600 bg-white dark:bg-[#161726]"
+              ? "border-rose-300/60 dark:border-rose-500/25 bg-white dark:bg-[#151724]"
               : item.type === "reminder"
-                ? "border-amber-600 dark:border-amber-600 bg-white dark:bg-[#151624] hover:border-amber-600"
-                : "border-zinc-200/90 dark:border-white/[0.07] bg-white dark:bg-[#151624] hover:border-zinc-300 dark:hover:border-white/[0.14]"
+                ? "border-amber-300/60 dark:border-amber-500/25 bg-white dark:bg-[#151624] hover:border-amber-400/60 dark:hover:border-amber-500/35"
+                : "border-zinc-200/80 dark:border-white/[0.07] bg-white dark:bg-[#151624] hover:border-zinc-300 dark:hover:border-white/[0.12]"
         }`}
     >
       <div>
@@ -547,29 +547,29 @@ export function ItemCard({
               </div>
             )}
             {item.type === "reminder" && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-700/90 dark:text-amber-300/85">
                 <span>🔔</span> Reminder
               </span>
             )}
 
             {item.type === "list" && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 text-xs font-semibold text-purple-600 dark:text-purple-300">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700/90 dark:text-emerald-300/85">
                 <span>📋</span> List
               </span>
             )}
 
             {item.type === "note" && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-300">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 text-xs font-semibold text-sky-700/90 dark:text-sky-300/85">
                 <span>📝</span> Note
               </span>
             )}
 
             {/* Team Reminder Badge */}
             {item.teamId && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-500/15 border border-purple-500/40 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d7a8f]/12 border border-[#1d7a8f]/25 px-2 py-0.5 text-[10px] font-bold text-[#1d7a8f] dark:text-[#5fb8cc]">
                 <span>👥</span> Team
                 {item.creatorName && (
-                  <span className="font-normal opacity-85 text-[10px]">
+                  <span className="font-normal opacity-80 text-[10px]">
                     • {item.creatorName}
                   </span>
                 )}
@@ -578,20 +578,20 @@ export function ItemCard({
 
             {/* Team Member Completion Progress Badge */}
             {item.teamId && item.totalMembersCount !== undefined && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-purple-100 dark:bg-purple-950/60 border border-purple-300/60 dark:border-purple-800/50 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#1d7a8f]/12 border border-[#1d7a8f]/25 px-2 py-0.5 text-[10px] font-bold text-[#1d7a8f] dark:text-[#5fb8cc]">
                 👥 {item.completedMembersCount || 0}/{item.totalMembersCount} done
               </span>
             )}
 
             {/* Recurrence Indicator for Reminders */}
             {item.type === "reminder" && (item.recurrenceMode === "daily" || item.isDaily) && (
-              <span className="rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300/60 dark:border-amber-800/40 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+              <span className="rounded-md bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700/90 dark:text-amber-300/85">
                 🔁 Daily
               </span>
             )}
 
             {item.type === "reminder" && item.recurrenceMode === "custom" && (
-              <span className="rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300/60 dark:border-amber-800/40 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+              <span className="rounded-md bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700/90 dark:text-amber-300/85">
                 📅 {formatRecurrenceLabel(item.recurrenceMode, item.recurrenceDays)}
               </span>
             )}
@@ -697,8 +697,8 @@ export function ItemCard({
         {item.type === "reminder" && item.dueDate && (
           <div className="mt-3 space-y-3">
             {/* Due date bar */}
-            <div className="flex items-center gap-2 rounded-xl bg-zinc-100 dark:bg-[#1e1f32] border border-zinc-200/80 dark:border-indigo-500/20 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-              <Calendar className="h-4 w-4 shrink-0 text-indigo-500 dark:text-indigo-400" />
+            <div className="flex items-center gap-2 rounded-xl bg-zinc-100/80 dark:bg-[#1b1c2a] border border-zinc-200/70 dark:border-white/[0.07] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              <Calendar className="h-4 w-4 shrink-0 text-[#1d7a8f] dark:text-[#5fb8cc]" />
               <span className="truncate">
                 {isCompletedReminder ? "Completed: " : isOverdue ? "⚠️ Overdue: " : "Due: "}
                 {formatReadableDueDate(item.dueDate)}
@@ -714,8 +714,8 @@ export function ItemCard({
                 onClick={handleToggleReminder}
                 className={
                   isCompletedReminder
-                    ? "bg-zinc-200 text-zinc-700 hover:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 text-xs rounded-xl h-8 px-3 cursor-pointer"
-                    : "bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl h-8 px-3.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                    ? "bg-zinc-200/80 text-zinc-700 hover:bg-zinc-300/80 dark:bg-zinc-800 dark:text-zinc-300 text-xs rounded-xl h-8 px-3 cursor-pointer"
+                    : "bg-emerald-700/80 hover:bg-emerald-700 dark:bg-emerald-600/45 dark:hover:bg-emerald-600/65 text-white border border-emerald-600/20 dark:border-emerald-500/25 font-semibold text-xs rounded-xl h-8 px-3.5 cursor-pointer"
                 }
               >
                 {isTogglingReminder ? (
@@ -855,8 +855,8 @@ export function ItemCard({
               <div className="h-2 w-full bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${progressPercent === 100
-                    ? "bg-gradient-to-r from-emerald-500 to-teal-500 shadow-xs shadow-emerald-500/50"
-                    : "bg-gradient-to-r from-purple-500 to-indigo-500"
+                    ? "bg-emerald-600/75 dark:bg-emerald-500/60"
+                    : "bg-[#1d7a8f]/80 dark:bg-[#1d7a8f]/70"
                     }`}
                   style={{ width: `${progressPercent}%` }}
                 />
@@ -910,7 +910,7 @@ export function ItemCard({
                   <button
                     type="button"
                     onClick={() => setIsChecklistExpanded(!isChecklistExpanded)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer pt-0.5"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] hover:underline cursor-pointer pt-0.5"
                   >
                     {isChecklistExpanded ? (
                       <>
@@ -937,11 +937,11 @@ export function ItemCard({
                   placeholder="New item..."
                   value={newItemText}
                   onChange={(e) => setNewItemText(e.target.value)}
-                  className="flex-1 bg-zinc-100 dark:bg-[#1a1b2d] border border-zinc-200 dark:border-white/[0.08] rounded-lg px-2.5 py-1 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-purple-500"
+                  className="flex-1 bg-zinc-100 dark:bg-[#1a1b2d] border border-zinc-200 dark:border-white/[0.08] rounded-lg px-2.5 py-1 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-[#1d7a8f]"
                 />
                 <button
                   type="submit"
-                  className="rounded-lg bg-purple-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-purple-500 cursor-pointer"
+                  className="rounded-lg bg-[#1d7a8f] dark:bg-[#1d7a8f]/85 px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#18687a] cursor-pointer"
                 >
                   Add
                 </button>
@@ -960,7 +960,7 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => setIsAddingItem(true)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 pt-1 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1d7a8f] hover:text-[#165f70] dark:text-[#5fb8cc] dark:hover:text-[#7bc8d9] pt-1 cursor-pointer transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add item</span>
@@ -985,7 +985,7 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => setIsContentExpanded(!isContentExpanded)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] hover:underline cursor-pointer"
               >
                 <span>{isContentExpanded ? "Show Less" : "Show More..."}</span>
                 {isContentExpanded ? (
@@ -1007,12 +1007,12 @@ export function ItemCard({
         {audioUrl && (
           <div className="mt-3 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+              <span className="font-semibold text-[#1d7a8f] dark:text-[#5fb8cc] flex items-center gap-1.5">
                 <Volume2 className="h-3.5 w-3.5" />
                 <span>Voice Note</span>
               </span>
               {item.audioDuration && item.audioDuration > 0 && (
-                <span className="rounded-md bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 text-[11px] font-mono font-bold text-purple-700 dark:text-purple-300">
+                <span className="rounded-md bg-[#1d7a8f]/10 dark:bg-[#1d7a8f]/20 px-2 py-0.5 text-[11px] font-mono font-bold text-[#1d7a8f] dark:text-[#5fb8cc]">
                   {formatAudioDuration(item.audioDuration)}
                 </span>
               )}
@@ -1053,7 +1053,7 @@ export function ItemCard({
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleConfirmDelete}
-                className="bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                className="bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white cursor-pointer"
               >
                 {isDeleting
                   ? "Removing..."

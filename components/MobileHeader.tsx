@@ -94,22 +94,22 @@ export function MobileHeader({
   const isDark = mounted ? resolvedTheme === "dark" : true;
 
   return (
-    <header className="md:hidden relative z-50 overflow-visible border-b border-zinc-200/80 dark:border-purple-500/15 bg-white/95 dark:bg-gradient-to-b dark:from-[#151030] dark:to-[#0f0d1e] backdrop-blur-md">
-      {/* Subtle decorative glow matching mobile header theme */}
+    <header className="md:hidden relative z-50 overflow-visible border-b border-zinc-200/70 dark:border-white/[0.08] bg-white/95 dark:bg-gradient-to-b dark:from-[#12111d] dark:to-[#0d0d16] backdrop-blur-md">
+      {/* Very subtle decorative tint */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-purple-400/15 dark:bg-purple-600/25 blur-2xl" />
+        <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#1d7a8f]/10 dark:bg-[#1d7a8f]/12 blur-2xl" />
       </div>
 
       <div className="relative px-4 py-3 space-y-2.5">
         {/* Top Row: Brand Icon + Title/Subtitle + Search Toggle + User Avatar Dropdown */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 to-violet-500 text-white shadow-md shadow-purple-600/30">
-              <Bell className="h-5 w-5 stroke-[2.25]" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1d7a8f] dark:bg-[#1d7a8f]/85 dark:border dark:border-[#1d7a8f]/40 text-white shadow-xs">
+              <Bell className="h-5 w-5 stroke-[2]" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight truncate">
-                Voice<span className="text-purple-600 dark:text-purple-400">Reminder</span>
+              <h1 className="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight truncate">
+                Voice<span className="text-[#1d7a8f] dark:text-[#5fb8cc]">Reminder</span>
               </h1>
               <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 leading-tight truncate">
                 Everything organized.
@@ -129,13 +129,13 @@ export function MobileHeader({
               aria-label={isSearchOpen ? "Hide search" : "Search reminders, lists, or notes"}
               className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
                 isSearchOpen || searchQuery.trim().length > 0
-                  ? "border-purple-500/50 bg-purple-50 text-purple-600 dark:border-purple-400/40 dark:bg-purple-500/20 dark:text-purple-300"
-                  : "border-zinc-200/90 bg-zinc-100/80 text-zinc-600 hover:bg-zinc-200/70 dark:border-white/10 dark:bg-white/[0.07] dark:text-zinc-300 dark:hover:bg-white/[0.12]"
+                  ? "border-[#1d7a8f]/45 bg-[#1d7a8f]/12 text-[#1d7a8f] dark:border-[#1d7a8f]/35 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
+                  : "border-zinc-200/80 bg-zinc-100/80 text-zinc-600 hover:bg-zinc-200/70 dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:bg-white/[0.1]"
               }`}
             >
               {isSearchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
               {!isSearchOpen && searchQuery.trim().length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-purple-600 ring-2 ring-white dark:ring-[#120e26]" />
+                <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#1d7a8f] ring-2 ring-white dark:ring-[#11101b]" />
               )}
             </button>
 
@@ -146,7 +146,7 @@ export function MobileHeader({
                 onClick={() => setIsMenuOpen((prev) => !prev)}
                 aria-expanded={isMenuOpen}
                 aria-label="Open account menu"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-violet-500 text-white font-bold text-sm shadow-md shadow-purple-600/25 ring-2 ring-purple-500/40 active:scale-95 transition-transform cursor-pointer"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#1d7a8f] dark:bg-[#1d7a8f]/85 text-white font-bold text-sm shadow-xs ring-1 ring-[#1d7a8f]/40 active:scale-95 transition-transform cursor-pointer"
               >
               {userImage && !avatarError ? (
                 <img
@@ -159,22 +159,22 @@ export function MobileHeader({
                 <span className="select-none">{userInitial}</span>
               )}
               {/* Online status indicator dot */}
-              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#120e26]" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500/85 ring-2 ring-white dark:ring-[#11101b]" />
             </button>
 
             {isMenuOpen && (
-              <div className="absolute right-0 top-full mt-2.5 w-56 rounded-2xl border border-zinc-200/90 bg-white shadow-2xl dark:border-purple-400/20 dark:bg-[#19152e] z-50 animate-in fade-in slide-in-from-top-1">
+              <div className="absolute right-0 top-full mt-2.5 w-56 rounded-2xl border border-zinc-200/80 bg-white shadow-2xl dark:border-white/10 dark:bg-[#161522] z-50 animate-in fade-in slide-in-from-top-1">
                 {/* Top pointer arrow aligned under avatar */}
-                <div className="absolute -top-1.5 right-3.5 h-3 w-3 rotate-45 border-l border-t border-zinc-200/90 bg-white dark:border-purple-400/20 dark:bg-[#19152e]" />
+                <div className="absolute -top-1.5 right-3.5 h-3 w-3 rotate-45 border-l border-t border-zinc-200/80 bg-white dark:border-white/10 dark:bg-[#161522]" />
 
                 <div className="relative divide-y divide-zinc-100 dark:divide-white/[0.07] py-1">
                   {/* Appearance with Light/Dark Mode Toggle */}
                   <div className="flex items-center justify-between gap-2 px-3.5 py-2">
                     <span className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-200">
                       {isDark ? (
-                        <Moon className="h-4 w-4 text-purple-400" />
+                        <Moon className="h-4 w-4 text-[#5fb8cc]" />
                       ) : (
-                        <Sun className="h-4 w-4 text-amber-500" />
+                        <Sun className="h-4 w-4 text-amber-500/80" />
                       )}
                       <span>Appearance</span>
                     </span>
@@ -239,7 +239,7 @@ export function MobileHeader({
                   setIsSearchOpen(false);
                 }
               }}
-              className="w-full rounded-full border border-zinc-200/90 bg-zinc-100/80 py-2.5 pl-10 pr-9 text-xs text-zinc-900 placeholder-zinc-400 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-purple-400/15 dark:bg-[#1c1733]/90 dark:text-zinc-100 dark:placeholder-zinc-400 dark:focus:border-purple-400/50 transition-colors"
+              className="w-full rounded-full border border-zinc-200/90 bg-zinc-100/80 py-2.5 pl-10 pr-9 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1d7a8f] focus:bg-white focus:outline-none dark:border-[#1d7a8f]/25 dark:bg-[#141720]/90 dark:text-zinc-100 dark:placeholder-zinc-400 dark:focus:border-[#1d7a8f]/60 transition-colors"
             />
             {searchQuery && (
               <button

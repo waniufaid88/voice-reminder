@@ -26,12 +26,12 @@ export function RecurrenceSelector({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3.5 dark:border-amber-900/40 dark:bg-amber-950/20">
+    <div className="space-y-3 rounded-2xl border border-amber-200/55 bg-amber-50/35 p-3.5 dark:border-amber-500/15 dark:bg-amber-950/10">
       <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-amber-950 dark:text-amber-100 mb-1 flex items-center gap-1.5">
+        <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200 mb-1 flex items-center gap-1.5">
           <span>🔁</span> Reminder Frequency
         </label>
-        <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 mb-2.5">
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-2.5">
           Choose when this reminder should notify you.
         </p>
 
@@ -42,8 +42,8 @@ export function RecurrenceSelector({
             onClick={() => onChangeMode("once")}
             className={`rounded-xl px-1.5 sm:px-2 py-2 text-[11px] sm:text-xs font-semibold transition-all border cursor-pointer ${
               mode === "once"
-                ? "bg-amber-600 text-white border-amber-600 shadow-xs"
-                : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
+                ? "bg-amber-500/15 text-amber-800 border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/30"
+                : "bg-white text-zinc-700 border-zinc-200/80 hover:bg-zinc-50 dark:bg-zinc-800/80 dark:border-white/[0.08] dark:text-zinc-300"
             }`}
           >
             ⏰ Once
@@ -53,8 +53,8 @@ export function RecurrenceSelector({
             onClick={() => onChangeMode("daily")}
             className={`rounded-xl px-1.5 sm:px-2 py-2 text-[11px] sm:text-xs font-semibold transition-all border cursor-pointer ${
               mode === "daily"
-                ? "bg-amber-600 text-white border-amber-600 shadow-xs"
-                : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
+                ? "bg-amber-500/15 text-amber-800 border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/30"
+                : "bg-white text-zinc-700 border-zinc-200/80 hover:bg-zinc-50 dark:bg-zinc-800/80 dark:border-white/[0.08] dark:text-zinc-300"
             }`}
           >
             🔁 Daily
@@ -69,8 +69,8 @@ export function RecurrenceSelector({
             }}
             className={`rounded-xl px-1.5 sm:px-2 py-2 text-[11px] sm:text-xs font-semibold transition-all border cursor-pointer ${
               mode === "custom"
-                ? "bg-amber-600 text-white border-amber-600 shadow-xs"
-                : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
+                ? "bg-amber-500/15 text-amber-800 border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/30"
+                : "bg-white text-zinc-700 border-zinc-200/80 hover:bg-zinc-50 dark:bg-zinc-800/80 dark:border-white/[0.08] dark:text-zinc-300"
             }`}
           >
             📅 Days
@@ -80,8 +80,8 @@ export function RecurrenceSelector({
 
       {/* Custom Days Picker */}
       {mode === "custom" && (
-        <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 space-y-2">
-          <label className="block text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+        <div className="pt-2 border-t border-amber-200/40 dark:border-amber-500/15 space-y-2">
+          <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
             Select days to remind:
           </label>
           <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
@@ -94,8 +94,8 @@ export function RecurrenceSelector({
                   onClick={() => toggleDay(index)}
                   className={`flex items-center justify-center h-8 sm:h-10 rounded-xl text-[10px] sm:text-xs font-bold transition-all border cursor-pointer ${
                     isSelected
-                      ? "bg-amber-500 text-white border-amber-500 shadow-xs"
-                      : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300"
+                      ? "bg-amber-500/18 text-amber-800 border-amber-400/50 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/35"
+                      : "bg-white text-zinc-600 border-zinc-200/80 hover:bg-zinc-50 dark:bg-zinc-800/80 dark:border-white/[0.08] dark:text-zinc-300"
                   }`}
                   title={name}
                 >
@@ -104,7 +104,7 @@ export function RecurrenceSelector({
               );
             })}
           </div>
-          <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90 font-medium text-center">
+          <p className="text-[11px] text-amber-800/80 dark:text-amber-300/75 font-medium text-center">
             {selectedDays.length === 7
               ? "Reminds every single day"
               : selectedDays.length === 0

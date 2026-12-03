@@ -72,35 +72,35 @@ const CARD_STYLES: Record<
 > = {
   reminder: {
     container:
-      "border-amber-400/80 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/40 dark:border-amber-400/65 dark:from-[#261e12] dark:via-[#1a1513] dark:to-[#15121d]",
+      "border-amber-300/45 bg-amber-50/35 dark:border-amber-500/20 dark:bg-[#191614]",
     iconBox:
-      "bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400",
+      "bg-amber-500/10 text-amber-700/85 dark:bg-amber-500/12 dark:text-amber-300/85",
     badge:
-      "bg-amber-100 text-amber-800 dark:bg-amber-500/25 dark:text-amber-300",
+      "bg-amber-500/12 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200/90",
   },
   list: {
     container:
-      "border-emerald-400/80 bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/40 dark:border-emerald-400/65 dark:from-[#0f241f] dark:via-[#111c1c] dark:to-[#121622]",
+      "border-emerald-300/45 bg-emerald-50/35 dark:border-emerald-500/20 dark:bg-[#121918]",
     iconBox:
-      "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400",
+      "bg-emerald-500/10 text-emerald-700/85 dark:bg-emerald-500/12 dark:text-emerald-300/85",
     badge:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-300",
+      "bg-emerald-500/12 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200/90",
   },
   note: {
     container:
-      "border-sky-400/80 bg-gradient-to-r from-sky-50/90 via-white to-sky-50/40 dark:border-sky-400/65 dark:from-[#101e33] dark:via-[#11192a] dark:to-[#121524]",
+      "border-sky-300/45 bg-sky-50/35 dark:border-sky-500/20 dark:bg-[#121722]",
     iconBox:
-      "bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400",
+      "bg-sky-500/10 text-sky-700/85 dark:bg-sky-500/12 dark:text-sky-300/85",
     badge:
-      "bg-sky-100 text-sky-800 dark:bg-sky-500/25 dark:text-sky-300",
+      "bg-sky-500/12 text-sky-800 dark:bg-sky-500/15 dark:text-sky-200/90",
   },
   team: {
     container:
-      "border-purple-400/80 bg-gradient-to-r from-purple-50/90 via-white to-purple-50/40 dark:border-purple-400/65 dark:from-[#221538] dark:via-[#19132c] dark:to-[#151226]",
+      "border-[#1d7a8f]/35 bg-[#1d7a8f]/5 dark:border-[#1d7a8f]/25 dark:bg-[#121a1e]",
     iconBox:
-      "bg-gradient-to-tr from-purple-600 to-violet-500 text-white shadow-sm shadow-purple-600/30",
+      "bg-[#1d7a8f]/15 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]",
     badge:
-      "bg-purple-100 text-purple-800 dark:bg-purple-500/25 dark:text-purple-200",
+      "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]",
   },
 };
 
@@ -278,7 +278,7 @@ function CompactHomeCard({
             title={isPinned ? "Unpin" : "Pin"}
             aria-label={isPinned ? "Unpin item" : "Pin item"}
             className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${isPinned
-              ? "text-purple-600 bg-purple-100/70 dark:text-purple-300 dark:bg-purple-500/20"
+              ? "text-[#1d7a8f] bg-[#1d7a8f]/12 dark:text-[#5fb8cc] dark:bg-[#1d7a8f]/20"
               : "text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
               }`}
           >
@@ -656,7 +656,7 @@ export function HomeOverview({
       {/* Upcoming Reminder Section (Amber) */}
       {reminders.length > 0 && (
         <section className={`relative space-y-1.5 ${reminderSectionHasOpenMenu ? "z-40" : "z-0"}`}>
-          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+          <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-amber-700/75 dark:text-amber-300/70">
             {isFiltered ? `Reminders (${reminders.length})` : "Upcoming Reminder"}
           </p>
           <div className="space-y-2.5">
@@ -700,7 +700,7 @@ export function HomeOverview({
       {/* Latest List Section (Emerald) */}
       {lists.length > 0 && (
         <section className={`relative space-y-1.5 ${listSectionHasOpenMenu ? "z-40" : "z-0"}`}>
-          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700/75 dark:text-emerald-300/70">
             {isFiltered ? `Lists (${lists.length})` : "Latest List"}
           </p>
           <div className="space-y-2.5">
@@ -733,7 +733,7 @@ export function HomeOverview({
       {/* Latest Note Section (Sky Blue) */}
       {notes.length > 0 && (
         <section className={`relative space-y-1.5 ${noteSectionHasOpenMenu ? "z-40" : "z-0"}`}>
-          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+          <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-sky-700/75 dark:text-sky-300/70">
             {isFiltered ? `Notes (${notes.length})` : "Latest Note"}
           </p>
           <div className="space-y-2.5">
@@ -763,10 +763,10 @@ export function HomeOverview({
         </section>
       )}
 
-      {/* Upcoming Team Reminder Section (Purple) */}
+      {/* Upcoming Team Reminder Section (Violet) */}
       {displayedTeamEntries.length > 0 && (
         <section className={`relative space-y-1.5 ${teamSectionHasOpenMenu ? "z-40" : "z-0"}`}>
-          <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+          <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[#1d7a8f]/85 dark:text-[#5fb8cc]/80">
             {isFiltered
               ? `Team Reminders (${displayedTeamEntries.length})`
               : "Upcoming Team Reminder"}
@@ -834,7 +834,7 @@ export function HomeOverview({
               <button
                 type="button"
                 onClick={onClearSearch}
-                className="mt-1 inline-flex items-center rounded-full bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-purple-700 transition-colors cursor-pointer"
+                className="mt-1 inline-flex items-center rounded-full bg-[#1d7a8f] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#18687a] transition-colors cursor-pointer"
               >
                 Clear filter
               </button>
@@ -875,7 +875,7 @@ export function HomeOverview({
               variant="destructive"
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className="!bg-rose-600 !text-white hover:!bg-rose-700 cursor-pointer"
+              className="bg-rose-700/85 hover:bg-rose-700 dark:bg-rose-600/55 dark:hover:bg-rose-600/75 text-white cursor-pointer"
             >
               {isDeleting ? (
                 <>

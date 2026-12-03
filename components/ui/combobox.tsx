@@ -51,7 +51,7 @@ export function Combobox({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-9 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 shadow-2xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#1a1b2e] dark:text-zinc-100 dark:hover:border-white/20",
+            "flex h-9 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 shadow-2xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-[#1d7a8f]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#1a1b2e] dark:text-zinc-100 dark:hover:border-white/20",
             className
           )}
         >
@@ -100,7 +100,7 @@ export function Combobox({
                   className={cn(
                     "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer text-left",
                     isSelected
-                      ? "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 font-semibold"
+                      ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] font-semibold"
                       : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/[0.04]"
                   )}
                 >
@@ -108,7 +108,7 @@ export function Combobox({
                     {opt.icon}
                     <span className="truncate">{opt.label}</span>
                   </div>
-                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-purple-600 dark:text-purple-400" />}
+                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-[#1d7a8f] dark:text-[#5fb8cc]" />}
                 </button>
               );
             })

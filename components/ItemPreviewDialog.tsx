@@ -580,7 +580,7 @@ export function ItemPreviewDialog({
                 <DialogTitle className="text-base font-bold">
                   Review Reminders
                 </DialogTitle>
-                <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-950/80 dark:text-purple-300">
+                <span className="rounded-full bg-[#1d7a8f]/12 px-2.5 py-0.5 text-xs font-semibold text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]">
                   {multiReminders.length} detected
                 </span>
               </div>
@@ -620,8 +620,8 @@ export function ItemPreviewDialog({
                     }}
                     className={`text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer shadow-2xs transition-colors ${
                       selectedTeamId === t.id
-                        ? "bg-purple-600 text-white"
-                        : "bg-white dark:bg-zinc-800 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100"
+                        ? "bg-[#1d7a8f] text-white"
+                        : "bg-white dark:bg-zinc-800 border border-amber-300/60 dark:border-amber-500/25 text-amber-900 dark:text-amber-200 hover:bg-amber-50"
                     }`}
                   >
                     👥 {t.name}
@@ -635,7 +635,7 @@ export function ItemPreviewDialog({
                   }}
                   className={`text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer shadow-2xs transition-colors ${
                     !selectedTeamId
-                      ? "bg-purple-600 text-white"
+                      ? "bg-[#1d7a8f] text-white"
                       : "bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100"
                   }`}
                 >
@@ -647,7 +647,7 @@ export function ItemPreviewDialog({
 
           {/* Detected team badge if auto-detected for multi-reminders */}
           {!isAmbiguous && selectedTeamId && myTeams && (
-            <div className="shrink-0 my-1 flex items-center gap-1.5 text-xs text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800/50">
+            <div className="shrink-0 my-1 flex items-center gap-1.5 text-xs text-[#1d7a8f] dark:text-[#5fb8cc] bg-[#1d7a8f]/10 dark:bg-[#1d7a8f]/18 px-2.5 py-1 rounded-lg border border-[#1d7a8f]/30 dark:border-[#1d7a8f]/25">
               <span>🎯 Team destination detected:</span>
               <span className="font-bold">
                 {myTeams.find((t) => t?._id === selectedTeamId)?.name || "Team"}
@@ -709,7 +709,7 @@ export function ItemPreviewDialog({
                 {/* Header row with reminder index and remove button */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-600 text-[10px] font-bold text-white">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1d7a8f] text-[10px] font-bold text-white">
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -782,7 +782,7 @@ export function ItemPreviewDialog({
                           disabled={isSaving}
                           onClick={() => updateReminderRecurrence(idx, mode)}
                           className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${(rem.recurrenceMode || "once") === mode
-                            ? "bg-purple-600 text-white shadow-2xs font-semibold"
+                            ? "bg-[#1d7a8f] text-white shadow-2xs font-semibold"
                             : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
                             }`}
                         >
@@ -821,7 +821,7 @@ export function ItemPreviewDialog({
               type="button"
               onClick={handleAddAnotherReminder}
               disabled={isSaving}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 py-2.5 text-xs font-semibold text-zinc-600 hover:border-purple-400 hover:text-purple-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-purple-500 dark:hover:text-purple-400 transition-colors disabled:opacity-50 cursor-pointer"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 py-2.5 text-xs font-semibold text-zinc-600 hover:border-[#1d7a8f]/60 hover:text-[#1d7a8f] dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-[#1d7a8f]/50 dark:hover:text-[#5fb8cc] transition-colors disabled:opacity-50 cursor-pointer"
             >
               <span>+</span> Add another reminder
             </button>
@@ -845,7 +845,7 @@ export function ItemPreviewDialog({
               size="sm"
               onClick={handleSaveAllMultiReminders}
               disabled={isSaving || multiReminders.length === 0}
-              className="h-9 sm:h-10 px-4 sm:px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-purple-600/20 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-9 sm:h-10 px-4 sm:px-5 rounded-xl bg-[#1d7a8f] hover:bg-[#18687a] dark:bg-[#1d7a8f]/85 dark:hover:bg-[#1d7a8f] text-white font-semibold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving ? (
                 <div className="flex items-center gap-1.5">
@@ -900,7 +900,7 @@ export function ItemPreviewDialog({
                     <Button
                       type="button"
                       variant={currentType === "note" ? "default" : "secondary"}
-                      className={`flex-1 ${currentType === "note" ? "bg-indigo-600 text-white" : ""}`}
+                      className={`flex-1 ${currentType === "note" ? "bg-sky-700/80 hover:bg-sky-700 dark:bg-sky-500/25 dark:text-sky-200 dark:border dark:border-sky-400/30 text-white" : ""}`}
                       onClick={() => {
                         setValue("type", "note", { shouldValidate: true });
                         setSelectedTeamId(null);
@@ -913,7 +913,7 @@ export function ItemPreviewDialog({
                     <Button
                       type="button"
                       variant={currentType === "reminder" ? "default" : "secondary"}
-                      className={`flex-1 ${currentType === "reminder" ? "bg-amber-500 text-white hover:bg-amber-600" : ""}`}
+                      className={`flex-1 ${currentType === "reminder" ? "bg-amber-700/80 hover:bg-amber-700 dark:bg-amber-500/25 dark:text-amber-200 dark:border dark:border-amber-400/30 text-white" : ""}`}
                       onClick={handleSelectReminder}
                     >
                       ⏰ Reminder
@@ -922,7 +922,7 @@ export function ItemPreviewDialog({
                     <Button
                       type="button"
                       variant={currentType === "list" ? "default" : "secondary"}
-                      className={`flex-1 ${currentType === "list" ? "bg-emerald-600 text-white" : ""}`}
+                      className={`flex-1 ${currentType === "list" ? "bg-emerald-700/80 hover:bg-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-200 dark:border dark:border-emerald-400/30 text-white" : ""}`}
                       onClick={() => {
                         setValue("type", "list", { shouldValidate: true });
                         setSelectedTeamId(null);
@@ -955,10 +955,10 @@ export function ItemPreviewDialog({
                                 setSelectedTeamId(t.id as Id<"teams">);
                                 setIsAmbiguous(false);
                               }}
-                              className={`text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer shadow-2xs transition-colors ${
+                              className={`text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer border transition-colors ${
                                 selectedTeamId === t.id
-                                  ? "bg-purple-600 text-white"
-                                  : "bg-white dark:bg-zinc-800 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100"
+                                  ? "bg-[#1d7a8f]/14 text-[#1d7a8f] border-[#1d7a8f]/40 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/35"
+                                  : "bg-white dark:bg-zinc-800 border-amber-300/60 dark:border-amber-500/25 text-amber-800 dark:text-amber-200 hover:bg-amber-50"
                               }`}
                             >
                               👥 {t.name}
@@ -970,10 +970,10 @@ export function ItemPreviewDialog({
                               setSelectedTeamId(null);
                               setIsAmbiguous(false);
                             }}
-                            className={`text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer shadow-2xs transition-colors ${
+                            className={`text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer border transition-colors ${
                               !selectedTeamId
-                                ? "bg-purple-600 text-white"
-                                : "bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100"
+                                ? "bg-[#1d7a8f]/14 text-[#1d7a8f] border-[#1d7a8f]/40 dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc] dark:border-[#1d7a8f]/35"
+                                : "bg-white dark:bg-zinc-800 border-zinc-200/80 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100"
                             }`}
                           >
                             👤 Personal
@@ -984,7 +984,7 @@ export function ItemPreviewDialog({
 
                     {/* Detected destination team pill */}
                     {!isAmbiguous && selectedTeamId && (
-                      <div className="flex items-center gap-1.5 text-xs text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800/50">
+                      <div className="flex items-center gap-1.5 text-xs text-[#1d7a8f] dark:text-[#5fb8cc] bg-[#1d7a8f]/10 dark:bg-[#1d7a8f]/18 px-2.5 py-1 rounded-lg border border-[#1d7a8f]/30 dark:border-[#1d7a8f]/25">
                         <span>🎯 Team destination detected:</span>
                         <span className="font-bold">
                           {myTeams.find((t) => t?._id === selectedTeamId)?.name || "Team"}
