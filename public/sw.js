@@ -69,8 +69,8 @@ self.addEventListener("push", (event) => {
   // Use unique tag per reminder alert to ensure Android mobile plays sound and vibrates for every reminder
   const tag = `reminder-${itemId || "alert"}-${Date.now()}`;
 
-  const iconUrl = origin ? `${origin}/icon-192.png` : "/icon-192.png";
-  const badgeUrl = origin ? `${origin}/badge-72.png` : "/badge-72.png";
+  const iconUrl = origin ? `${origin}/icon-192.png?v=teal` : "/icon-192.png?v=teal";
+  const badgeUrl = origin ? `${origin}/badge-72.png?v=teal` : "/badge-72.png?v=teal";
 
   const options = {
     body: data.body,

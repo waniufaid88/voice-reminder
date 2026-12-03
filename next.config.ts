@@ -52,11 +52,20 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/icon-:size.png",
+        source: "/icon-:name.png",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=86400, must-revalidate",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+      {
+        source: "/icon-maskable-:name.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
           },
         ],
       },
