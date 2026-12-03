@@ -14,7 +14,7 @@ const geist = Geist({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#1d7a8f",
+  themeColor: "#176D78",
   width: "device-width",
   initialScale: 1,
 };
@@ -35,13 +35,23 @@ export const metadata: Metadata = {
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icon-maskable-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [
+      {
+        url: "/icon-maskable-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+    ],
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("h-full antialiased", geist.variable)}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn("h-full antialiased", geist.variable)}
+    >
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider
           attribute="class"
@@ -56,7 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               position="top-center"
               toastOptions={{
                 duration: 3000,
-                className: "dark:!bg-zinc-900 dark:!text-zinc-100 dark:!border-zinc-800",
+                className:
+                  "dark:!bg-zinc-900 dark:!text-zinc-100 dark:!border-zinc-800",
                 style: {
                   borderRadius: "14px",
                   background: "var(--card, #ffffff)",
