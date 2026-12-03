@@ -186,8 +186,8 @@ function distBellOutline(nx, ny, strokeRadius) {
 
 /**
  * Renders the VoiceReminder PWA icon:
- * - mode "any": Purple rounded-square (#7c3aed) with crisp white outline bell (transparent outside corners)
- * - mode "maskable": Full-bleed off-white (#fafafc) background with centered purple rounded-square (#7c3aed)
+ * - mode "any": Deep Teal Blue rounded-square (#1d7a8f) with crisp white outline bell (transparent outside corners)
+ * - mode "maskable": Full-bleed off-white (#fafafc) background with centered Deep Teal Blue rounded-square (#1d7a8f)
  *   sized inside Android's safe zone and crisp white outline bell
  * - mode "badge": Transparent background with crisp white bell silhouette for Android status bar notifications
  */
@@ -195,12 +195,12 @@ function renderIcon(size, mode) {
   const rgba = Buffer.alloc(size * size * 4);
   const aa = 1.1;
 
-  const topR = 136,
-    topG = 58,
-    topB = 246;
-  const botR = 120,
-    botG = 40,
-    botB = 232;
+  const topR = 33,
+    topG = 132,
+    topB = 154;
+  const botR = 25,
+    botG = 112,
+    botB = 132;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

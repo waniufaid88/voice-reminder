@@ -53,8 +53,8 @@ export function WaveformVisualizer({
         const y = (height - barHeight) / 2;
 
         const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
-        gradient.addColorStop(0, "#818cf8");
-        gradient.addColorStop(1, "#4f46e5");
+        gradient.addColorStop(0, "#5fb8cc");
+        gradient.addColorStop(1, "#1d7a8f");
 
         ctx.fillStyle = isPaused ? "#94a3b8" : gradient;
         ctx.beginPath();
