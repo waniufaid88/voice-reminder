@@ -6,13 +6,19 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 import { loginSchema, LoginInput } from "@/lib/validations/auth";
 import { loginAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  AuthBrandLogo,
+  AUTH_BACK_BUTTON_CLASS,
+  AUTH_INPUT_CLASS,
+  AUTH_LABEL_CLASS,
+} from "@/components/AuthBrandLogo";
 import {
   Form,
   FormField,
@@ -21,58 +27,6 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-
-function BrandLogo() {
-  return (
-    <div className="relative mx-auto flex h-24 w-28 items-center justify-center">
-      {/* Main Speech Bubble with Mic */}
-      <svg
-        viewBox="0 0 120 104"
-        className="h-24 w-28 drop-shadow-[0_10px_25px_rgba(16,181,170,0.18)]"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        {/* Dark Teal Speech Bubble */}
-        <path
-          d="M52 14C29.9086 14 12 29.8939 12 49.5C12 59.3547 16.5293 68.2683 23.8548 74.7141L18.5 89.5L35.4241 82.0637C40.5924 83.9636 46.185 85 52 85C74.0914 85 92 69.1061 92 49.5C92 29.8939 74.0914 14 52 14Z"
-          fill="#1b4357"
-        />
-        {/* White Microphone Icon */}
-        <rect x="44" y="29" width="16" height="26" rx="8" fill="#ffffff" />
-        <path
-          d="M37 48C37 56.2843 43.7157 63 52 63C60.2843 63 67 56.2843 67 48"
-          stroke="#ffffff"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="52"
-          y1="63"
-          x2="52"
-          y2="71"
-          stroke="#ffffff"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="43"
-          y1="71"
-          x2="61"
-          y2="71"
-          stroke="#ffffff"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-        {/* Accent Teal Speech Bubble */}
-        <path
-          d="M90 10C78.9543 10 70 17.835 70 27.5C70 37.165 78.9543 45 90 45C92.8114 45 95.4872 44.4922 97.9158 43.5754L107.5 47.5L104.351 39.2995C107.856 36.1211 110 32.0209 110 27.5C110 17.835 101.046 10 90 10Z"
-          fill="#10b5aa"
-        />
-      </svg>
-    </div>
-  );
-}
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -120,8 +74,21 @@ function LoginForm() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-between bg-slate-50 px-6 py-10 text-zinc-900 dark:bg-[#08141c] dark:text-white transition-colors">
+      {/* Top-left Back Pill Button when viewing the Sign In form */}
+      {showSignInForm && (
+        <button
+          type="button"
+          onClick={() => setShowSignInForm(false)}
+          disabled={isLoading}
+          className={`absolute top-4 left-4 sm:top-6 sm:left-6 z-20 ${AUTH_BACK_BUTTON_CLASS}`}
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back</span>
+        </button>
+      )}
+
       {/* Top-right Theme Toggle */}
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
         <ThemeToggle />
       </div>
 
@@ -132,7 +99,7 @@ function LoginForm() {
 
           {/* Centered Brand Logo, Title, and Tagline */}
           <div className="flex flex-col items-center text-center">
-            <BrandLogo />
+            <AuthBrandLogo />
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
               Voicereminder
             </h1>
@@ -165,20 +132,10 @@ function LoginForm() {
         </div>
       ) : (
         /* Sign In Form View */
-        <div className="flex w-full max-w-sm flex-1 flex-col justify-center py-6 animate-in fade-in slide-in-from-bottom-2">
+        <div className="flex w-full max-w-sm flex-1 flex-col justify-center py-6 pt-12 sm:pt-6 animate-in fade-in slide-in-from-bottom-2">
           <div className="mb-6">
-            <button
-              type="button"
-              onClick={() => setShowSignInForm(false)}
-              disabled={isLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
-            </button>
-
-            <div className="mt-4 flex flex-col items-center text-center">
-              <BrandLogo />
+            <div className="flex flex-col items-center text-center">
+              <AuthBrandLogo />
               <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                 Sign In
               </h1>
@@ -199,19 +156,22 @@ function LoginForm() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-zinc-700 dark:text-slate-200">
+                      <FormLabel className={AUTH_LABEL_CLASS}>
                         Email Address
                       </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="email"
-                          placeholder="you@example.com"
-                          autoComplete="email"
-                          disabled={isLoading}
-                          className="h-11 rounded-xl border-zinc-200 dark:border-slate-700/80 dark:bg-[#08141c] dark:text-white"
-                          {...field}
-                        />
-                      </FormControl>
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-400" />
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="you@example.com"
+                            autoComplete="email"
+                            disabled={isLoading}
+                            className={AUTH_INPUT_CLASS}
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -222,34 +182,35 @@ function LoginForm() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-zinc-700 dark:text-slate-200">
+                      <FormLabel className={AUTH_LABEL_CLASS}>
                         Password
                       </FormLabel>
-                      <FormControl>
-                        <div className="relative">
+                      <div className="relative">
+                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-400" />
+                        <FormControl>
                           <Input
                             type={showPassword ? "text" : "password"}
                             placeholder="••••••••"
                             autoComplete="current-password"
                             disabled={isLoading}
-                            className="h-11 rounded-xl border-zinc-200 pr-10 dark:border-slate-700/80 dark:bg-[#08141c] dark:text-white"
+                            className={`${AUTH_INPUT_CLASS} pr-10`}
                             {...field}
                           />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-                            tabIndex={-1}
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                          >
-                            {showPassword ? (
-                              <EyeOff className="h-4 w-4" />
-                            ) : (
-                              <Eye className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
-                      </FormControl>
+                        </FormControl>
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:text-slate-400 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                          tabIndex={-1}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
                       <FormMessage />
                       {hasLoginError && (
                         <div className="pt-1 text-right">
@@ -300,14 +261,18 @@ function LoginForm() {
               </form>
             </Form>
 
-            <div className="mt-5 text-center text-xs text-zinc-600 dark:text-slate-400">
-              Don&apos;t have an account?{" "}
-              <Link
-                href={registerHref}
-                className="font-semibold text-[#1d7a8f] dark:text-[#10b5aa] hover:underline"
-              >
-                Register
-              </Link>
+            <div className="mt-6 flex items-center gap-3 text-xs text-zinc-500 dark:text-slate-400">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#1d7a8f]/45" />
+              <span className="shrink-0">
+                Don&apos;t have an account?{" "}
+                <Link
+                  href={registerHref}
+                  className="font-semibold text-[#1d7a8f] dark:text-[#10b5aa] hover:underline"
+                >
+                  Register
+                </Link>
+              </span>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#1d7a8f]/45" />
             </div>
           </div>
         </div>
