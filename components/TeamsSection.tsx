@@ -547,9 +547,8 @@ export function TeamsSection({
 
           {/* Prominently Highlighted Team Header Card with Vertical Menu */}
           <div
-            className={`relative w-full rounded-xl border border-[#1d7a8f]/35 dark:border-[#1d7a8f]/30 bg-[#1d7a8f]/8 dark:bg-[#131e24] px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xs ${
-              isTeamMenuOpen ? "z-30" : "z-10"
-            }`}
+            className={`relative w-full rounded-xl border border-[#1d7a8f]/35 dark:border-[#1d7a8f]/30 bg-[#1d7a8f]/8 dark:bg-[#131e24] px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xs ${isTeamMenuOpen ? "z-30" : "z-10"
+              }`}
           >
             <div className="flex min-w-0 items-center gap-2">
               {/* Team Information */}
@@ -593,11 +592,10 @@ export function TeamsSection({
                         setActiveTeamSubTab("reminders");
                         setIsTeamMenuOpen(false);
                       }}
-                      className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                        activeTeamSubTab === "reminders"
+                      className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${activeTeamSubTab === "reminders"
                           ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <Bell className="h-3.5 w-3.5" />
                       <span>Reminders</span>
@@ -609,11 +607,10 @@ export function TeamsSection({
                         setActiveTeamSubTab("members");
                         setIsTeamMenuOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                        activeTeamSubTab === "members"
+                      className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${activeTeamSubTab === "members"
                           ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <Users className="h-3.5 w-3.5" />
@@ -631,11 +628,10 @@ export function TeamsSection({
                           setActiveTeamSubTab("invitations");
                           setIsTeamMenuOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                          activeTeamSubTab === "invitations"
+                        className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${activeTeamSubTab === "invitations"
                             ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                             : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
-                        }`}
+                          }`}
                       >
                         <span className="flex items-center gap-2.5">
                           <Mail className="h-3.5 w-3.5" />
@@ -653,11 +649,10 @@ export function TeamsSection({
                         setActiveTeamSubTab("settings");
                         setIsTeamMenuOpen(false);
                       }}
-                      className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                        activeTeamSubTab === "settings"
+                      className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${activeTeamSubTab === "settings"
                           ? "bg-[#1d7a8f]/12 text-[#1d7a8f] dark:bg-[#1d7a8f]/20 dark:text-[#5fb8cc]"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <Settings className="h-3.5 w-3.5" />
                       <span>Settings</span>
